@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Döner Clicker</title>
+<meta name="claude:search" content="Ein deutsches Idle- und Clicker-Spiel rund um Döner, ähnlich wie Cookie Clicker. Man klickt auf einen großen Döner, kauft Gebäude wie Döner-Omas, Kalbsfarmen und Soßenportale und schaltet Upgrades, Goldene Döner und Erfolge frei. Dunkle, warme Optik mit gezeichneter Dönergrafik und eigener Dönerbude.">
 <meta name="description" content="Döner Clicker – grill dir dein eigenes Dönerimperium. Klicken, Upgrades kaufen, Imperium aufbauen.">
 <meta name="theme-color" content="#1a120c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 30 Q32 38 56 30 A26 24 0 0 1 8 30Z' fill='%23d9a25c'/%3E%3Cpath d='M10 30 C10 10 54 10 54 30Z' fill='%237a3d18'/%3E%3Cpath d='M12 26 q6-5 12 0 q6-5 12 0 q6-5 12 0' stroke='%236fb33a' stroke-width='4' fill='none'/%3E%3C/svg%3E">
@@ -40,6 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
 .rays{position:absolute;left:50%;top:56%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,190,110,.07) 0 10deg,transparent 10deg 20deg);border-radius:50%;mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 60s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rays,#big svg,.ticker div{animation:none!important}}
 .counter{position:relative;z-index:2;text-align:center;margin-top:28px;padding:14px 26px;border-radius:18px;background:rgba(10,6,3,.45);backdrop-filter:blur(6px);border:1px solid var(--line)}
 .counter .n{font-family:Fraunces,serif;font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.3px}
 .counter .l{font-size:14px;color:var(--muted);margin-top:2px}
@@ -126,9 +128,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .toast.out{animation:tOut .4s ease forwards}
 @keyframes tIn{from{transform:translateY(20px);opacity:0}}
 @keyframes tOut{to{transform:translateX(40px);opacity:0}}
+/* Eigener Dialog statt confirm/prompt */
+function ask(title, text, {input=null, ok="OK", cancel=true}={}){
+  return new Promise(res=>{
+    const m=$("#mAsk"), i=$("#askI"); $("#askT").textContent=title; $("#askP").textContent=text;
+    i.style.display = input===null ? "none" : "block"; i.value = input||"";
+    $("#askOk").textContent=ok; $("#askNo").style.display = cancel ? "" : "none";
+    m.classList.add("on"); if(input!==null) setTimeout(()=>i.focus(),50);
+    const done = v => { m.classList.remove("on"); $("#askOk").onclick=$("#askNo").onclick=i.onkeydown=null; res(v); };
+    $("#askOk").onclick = () => done(input===null ? true : i.value);
+    $("#askNo").onclick = () => done(input===null ? false : null);
+    i.onkeydown = e => { if(e.key==="Enter") $("#askOk").click(); };
+  });
+}
 /* Modals */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(5,3,2,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
+#mAsk{z-index:70}
 .box{width:min(720px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid rgba(255,230,200,.12);border-radius:18px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .box h3{font-family:Fraunces,serif;font-size:26px;font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
 .box h3 button{font-size:22px;color:var(--muted);width:36px;height:36px;border-radius:10px}
@@ -241,6 +257,9 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
   <div class="prest" id="prestGain">+0</div><p style="margin-top:0">Goldene Gewürze beim Neustart</p>
   <button class="btn pri" id="doPrest">Imperium neu gründen</button>
 </div></div>
+<div class="modal" id="mAsk"><div class="box" style="width:min(440px,100%)"><h3 id="askT">Frage</h3><p id="askP"></p>
+  <input id="askI" maxlength="32" style="display:none;width:100%;margin-top:8px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#16100c;color:var(--text);font:16px Inter,sans-serif">
+  <div style="margin-top:14px;text-align:right"><button class="btn" id="askNo">Abbrechen</button><button class="btn pri" id="askOk">OK</button></div></div></div>
 <div class="modal" id="mOpt"><div class="box"><h3>Optionen <button data-close>×</button></h3>
   <div class="opt"><span>Name der Bude</span><button class="btn" id="rename">Umbenennen</button></div>
   <div class="opt"><span>Soundeffekte</span><div class="switch on" id="optSound"></div></div>
@@ -753,11 +772,24 @@ function sfx(t){
   }catch(e){}
 }
 
+/* Eigener Dialog statt confirm/prompt */
+function ask(title, text, {input=null, ok="OK", cancel=true}={}){
+  return new Promise(res=>{
+    const m=$("#mAsk"), i=$("#askI"); $("#askT").textContent=title; $("#askP").textContent=text;
+    i.style.display = input===null ? "none" : "block"; i.value = input||"";
+    $("#askOk").textContent=ok; $("#askNo").style.display = cancel ? "" : "none";
+    m.classList.add("on"); if(input!==null) setTimeout(()=>i.focus(),50);
+    const done = v => { m.classList.remove("on"); $("#askOk").onclick=$("#askNo").onclick=i.onkeydown=null; res(v); };
+    $("#askOk").onclick = () => done(input===null ? true : i.value);
+    $("#askNo").onclick = () => done(input===null ? false : null);
+    i.onkeydown = e => { if(e.key==="Enter") $("#askOk").click(); };
+  });
+}
 /* Modals */
 function openM(id){ hideTip(); const m = $("#"+id); m.classList.add("on");
   if(id==="mStats") renderStats(); if(id==="mAch") renderAch(); if(id==="mPrest") renderPrest(); if(id==="mOpt") renderOpt(); }
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openM(b.dataset.open));
-document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m || e.target.closest("[data-close]")) m.classList.remove("on"); }));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(m.id==="mAsk") return; if(e.target===m || e.target.closest("[data-close]")) m.classList.remove("on"); }));
 addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on")); });
 function renderStats(){
   const rows = [
@@ -784,9 +816,9 @@ function renderPrest(){
   $("#doPrest").disabled = gainP < 1; $("#doPrest").style.opacity = gainP < 1 ? .45 : 1;
   $("#doPrest").textContent = gainP < 1 ? "Noch nicht genug Döner gegrillt" : "Imperium neu gründen";
 }
-$("#doPrest").onclick = () => {
+$("#doPrest").onclick = async () => {
   const gainP = prestTotal() - S.prestige; if(gainP < 1) return;
-  if(!confirm(`Wirklich neu gründen? Du bekommst ${fmt(gainP)} Goldene Gewürze und startest von vorne.`)) return;
+  if(!await ask("Imperium neu gründen?", `Du bekommst ${fmt(gainP)} Goldene Gewürze und startest mit einer leeren Bude von vorne.`, {ok:"Neu gründen"})) return;
   const keep = {allTime:S.allTime, achs:S.achs, prestige:S.prestige+gainP, resets:S.resets+1, start:S.start, name:S.name, opt:S.opt, gold:S.gold, clicks:S.clicks, sold:S.sold};
   S = Object.assign(fresh(), keep); C = calc(); save(true);
   document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on")); renderAll(); toast("Neues Imperium!", `+${fmt(gainP)} Goldene Gewürze`, "spice");
@@ -795,11 +827,11 @@ function renderOpt(){ $("#optSound").classList.toggle("on",S.opt.sound); $("#opt
 $("#optSound").onclick = () => { S.opt.sound = !S.opt.sound; renderOpt(); };
 $("#optFx").onclick = () => { S.opt.fx = !S.opt.fx; renderOpt(); };
 $("#optShort").onclick = () => { S.opt.short = !S.opt.short; renderOpt(); renderAll(); };
-$("#rename").onclick = () => { const n = prompt("Wie soll deine Dönerbude heißen?", S.name); if(n && n.trim()){ S.name = n.trim().slice(0,32); renderRows(); } };
+$("#rename").onclick = async () => { const n = await ask("Bude umbenennen","Wie soll deine Dönerbude heißen?",{input:S.name, ok:"Speichern"}); if(n && n.trim()){ S.name = n.trim().slice(0,32); renderRows(); } };
 $("#save").onclick = () => save();
-$("#exp").onclick = () => { $("#saveTxt").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("#saveTxt").select(); };
-$("#imp").onclick = () => { try{ const o = JSON.parse(decodeURIComponent(escape(atob($("#saveTxt").value.trim())))); S = Object.assign(fresh(), o); S.b = BUILD.map((_,i)=>S.b[i]||0); C = calc(); renderAll(); save(true); toast("Importiert","Spielstand geladen.","star"); }catch(e){ alert("Der Spielstand ist ungültig."); } };
-$("#wipe").onclick = () => { if(confirm("Wirklich ALLES löschen? Das kann nicht rückgängig gemacht werden.")){ localStorage.removeItem(KEY); S = fresh(); C = calc(); renderAll(); } };
+$("#exp").onclick = () => { $("#saveTxt").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("#saveTxt").select(); try{ navigator.clipboard.writeText($("#saveTxt").value).then(()=>toast("Kopiert","Spielstand in der Zwischenablage.","star"),()=>{}); }catch(e){} };
+$("#imp").onclick = () => { try{ const o = JSON.parse(decodeURIComponent(escape(atob($("#saveTxt").value.trim())))); S = Object.assign(fresh(), o); S.b = BUILD.map((_,i)=>S.b[i]||0); C = calc(); renderAll(); save(true); toast("Importiert","Spielstand geladen.","star"); }catch(e){ ask("Ungültig","Dieser Spielstand konnte nicht gelesen werden.",{cancel:false}); } };
+$("#wipe").onclick = async () => { if(await ask("Alles löschen?","Dein gesamter Fortschritt wird gelöscht. Das kann nicht rückgängig gemacht werden.",{ok:"Löschen"})){ try{ localStorage.removeItem(KEY); }catch(e){} S = fresh(); C = calc(); renderAll(); document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on")); } };
 
 /* Segmente, Tabs */
 $("#modeSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; mode = b.dataset.m; [...$("#modeSeg").children].forEach(x=>x.classList.toggle("on",x===b)); renderStore(true); };
