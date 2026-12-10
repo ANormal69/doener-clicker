@@ -46,9 +46,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .counter{position:relative;z-index:2;text-align:center;margin-top:28px;padding:14px 26px;border-radius:18px;background:rgba(10,6,3,.45);backdrop-filter:blur(6px);border:1px solid var(--line)}
 .counter .n{font-family:Fraunces,serif;font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.3px}
 .counter .l{font-size:14px;color:var(--muted);margin-top:2px}
-.autobtn{margin-top:8px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.04)}
-.autobtn:hover{color:var(--text);border-color:rgba(242,163,58,.5)}
-.autobtn.on{background:rgba(242,163,58,.2);color:var(--gold);border-color:rgba(242,163,58,.6)}
 .counter .kb{font-size:12px;color:var(--dim);margin-top:4px}
 @media (hover:none){.counter .kb{display:none}}
 .counter .ps{font-size:14px;color:var(--accent);margin-top:6px;font-weight:600}
@@ -241,7 +238,6 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
         <div class="l">Döner</div>
         <div class="ps" id="dps">pro Sekunde: 0</div>
         <div class="kb">Leertaste klickt auch</div>
-        <button class="autobtn" id="autoBtn" aria-pressed="false"><span id="autoTxt">Autoclicker: aus</span></button>
       </div>
       <div class="bigwrap"><div id="big" role="button" aria-label="Döner grillen"></div></div>
       <div class="buffs" id="buffs"></div>
@@ -597,7 +593,7 @@ addA("sell","Ausverkauf","Verkaufe ein Gebäude.","bank",()=>S.sold>=1);
    Hier die Projekt-URL und den öffentlichen (anon/publishable) Key eintragen. Der Key darf öffentlich sein. */
 const SB_URL = "";
 const SB_KEY = "";
-const APP_VERSION = "20261210-1002";
+const APP_VERSION = "20261210-1005";
 const GUEST_KEY = "doenerClicker_v1";
 let KEY = GUEST_KEY;
 const fresh = () => ({d:0, all:0, allTime:0, hand:0, clicks:0, gold:0, sold:0, b:BUILD.map(()=>0), ups:[], achs:[], prestige:0, resets:0, start:Date.now(), runStart:Date.now(), last:Date.now(), name:"Deine Dönerbude", buffs:[], opt:{sound:true, fx:true, short:false}});
@@ -816,7 +812,8 @@ const NEWS = [
   () => "Dönerspieß dreht sich seit 1972 ununterbrochen. Schwindelig ist nur der Koch.",
   () => C.dps > 1e6 ? "Weltwirtschaft orientiert sich am Dönerindex. Tendenz: steigend." : "Kunde fragt nach Ketchup. Raum wird plötzlich sehr still.",
   () => "Breaking: Ayran offiziell zum Nationalgetränk der Bude erklärt.",
-  () => "Studie: Wer Döner klickt, klickt glücklicher."
+  () => "Studie: Wer Döner klickt, klickt glücklicher.",
+  () => "Stammgast Alvin gibt immer königlich Trinkgeld."
 ];
 function nextNews(){ const n = $("#news"); n.textContent = NEWS[Math.floor(Math.random()*NEWS.length)](); n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; }
 $("#news").addEventListener("animationiteration", nextNews);
@@ -1172,8 +1169,6 @@ const AUTO_CPS = 30;
 let autoOn = false, acAcc = 0, acSum = 0, acFloat = 0;
 function setAuto(on){
   autoOn = on; acAcc = 0; acSum = 0;
-  const b = $("#autoBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
-  $("#autoTxt").textContent = on ? "Autoclicker: an" : "Autoclicker: aus";
 }
 function autoClick(){
   const v = C.click; gain(v); S.hand += v; S.clicks++; acSum += v;
@@ -1190,7 +1185,6 @@ function autoClick(){
     acSum = 0;
   }
 }
-$("#autoBtn").onclick = () => { setAuto(!autoOn); $("#autoBtn").blur(); };
 /* Update-Hinweis: prüft regelmäßig, ob auf dem Server eine neuere Version liegt */
 let updSeen = "";
 async function checkUpdate(){
