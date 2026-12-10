@@ -149,6 +149,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 html[data-theme="bosporus"]{--bg:#0e141a;--bg2:#121b23;--panel:#16212b;--panel2:#1d2b38;--line:rgba(200,230,255,.09);--text:#eaf3f8;--muted:#a3b8c7;--dim:#667b8b;--accent:#4fc3d9;--accent2:#2a8fbf;--sign1:#1f8fb8;--sign2:#0f4f6e;--bude1:#1b2c3a;--bude2:#0f1820;--mid:#0f171e;--l1:#1c3a4c;--l2:#12222c;--l3:#0a1218;--top1:#16212b;--top2:#0f1820}
 html[data-theme="nacht"]{--bg:#09090b;--bg2:#101013;--panel:#17171b;--panel2:#202026;--line:rgba(255,255,255,.08);--text:#f1f1f3;--muted:#a9a9b3;--dim:#6c6c76;--accent:#ff5a4a;--accent2:#d12a2a;--sign1:#e03a2c;--sign2:#7a1212;--bude1:#1d1d22;--bude2:#0c0c0f;--mid:#0d0d10;--l1:#2a1a1a;--l2:#17120f;--l3:#09090b;--top1:#17171b;--top2:#0d0d10}
 html[data-theme="neon"]{--bg:#0f0a1a;--bg2:#150e24;--panel:#1b1230;--panel2:#251a40;--line:rgba(220,190,255,.1);--text:#f4ecff;--muted:#b8a6d6;--dim:#7a6a9a;--accent:#ff4de0;--accent2:#8a2be2;--sign1:#a23cf0;--sign2:#4a1796;--bude1:#2a1646;--bude2:#12091f;--mid:#120a1e;--l1:#3a1c63;--l2:#1c0f33;--l3:#0f0a1a;--top1:#1b1230;--top2:#120a1e}
+.admrow{display:flex;gap:8px;align-items:center;margin-top:8px}.admrow .inp{margin-top:0}.admrow .btn{margin:0;flex:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
 .chip:hover{border-color:var(--accent)}
@@ -293,6 +294,7 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
     <button class="navbtn" data-open="mLb">Rangliste</button>
     <button class="navbtn hi" data-open="mPrest" id="prestBtn">Imperium</button>
     <button class="navbtn" data-open="mOpt">Optionen</button>
+    <button class="navbtn hi" data-open="mAdmin" id="admBtn" style="display:none">Admin</button>
     </nav>
     <button class="navbtn hi accbtn" id="accBtn">Anmelden</button>
   </header>
@@ -375,6 +377,16 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
 </div></div>
 <div class="modal" id="mGames"><div class="box"><h3>Minispiele <button data-close>×</button></h3>
   <div id="gmBody"></div>
+</div></div>
+<div class="modal" id="mAdmin"><div class="box"><h3>Admin <button data-close>×</button></h3>
+  <p>Angemeldet als Barin. Alles, was du hier vergibst, geht nur an dein eigenes Spiel auf diesem Gerät. Gegebene Döner zählen nicht für die Rangliste.</p>
+  <div class="opt" style="display:block"><span>Goldene Gewürze geben</span>
+    <div class="admrow"><input class="inp" id="admSpice" inputmode="decimal" placeholder="Anzahl, z. B. 25" autocomplete="off"><button class="btn pri" id="admSpiceGo">Geben</button></div>
+    <div class="chips" id="admSpiceQ"><button class="chip" data-v="1">+1</button><button class="chip" data-v="10">+10</button><button class="chip" data-v="100">+100</button><button class="chip" data-v="1000">+1.000</button></div></div>
+  <div class="opt" style="display:block"><span>Döner geben</span>
+    <div class="admrow"><input class="inp" id="admDon" inputmode="decimal" placeholder="Anzahl, z. B. 1e12 oder 5.000.000" autocomplete="off"><button class="btn pri" id="admDonGo">Geben</button></div>
+    <div class="chips" id="admDonQ"><button class="chip" data-v="1e6">+1 Mio.</button><button class="chip" data-v="1e9">+1 Mrd.</button><button class="chip" data-v="1e12">+1 Bio.</button><button class="chip" data-v="1e15">+1 Brd.</button><button class="chip" data-v="1e21">+1 Trd.</button></div></div>
+  <div style="margin-top:16px"><button class="btn danger" id="admOut">Admin abmelden</button></div>
 </div></div>
 <div class="modal" id="mAuth"><div class="box" style="width:min(420px,100%)">
   <div class="authLogo"><svg viewBox="0 0 64 64" width="110" height="110"><use href="#mini"/></svg></div>
@@ -739,7 +751,7 @@ addA("sell","Ausverkauf","Verkaufe ein Gebäude.","bank",()=>S.sold>=1);
    Hier die Projekt-URL und den öffentlichen (anon/publishable) Key eintragen. Der Key darf öffentlich sein. */
 const SB_URL = "";
 const SB_KEY = "";
-const APP_VERSION = "20261210-1032";
+const APP_VERSION = "20261210-1052";
 const GUEST_KEY = "doenerClicker_v1";
 let KEY = GUEST_KEY;
 const fresh = () => ({d:0, all:0, allTime:0, hand:0, clicks:0, gold:0, sold:0, b:BUILD.map(()=>0), ups:[], achs:[], prestige:0, resets:0, start:Date.now(), runStart:Date.now(), last:Date.now(), name:"Deine Dönerbude", buffs:[], spent:0, pup:[], daily:null, buys:0, mg:{}, mgPlays:0, skin:"klassik", theme:"klassik", looks:[], hist:[], opt:{sound:true, fx:true, short:false, music:true, vm:.4, vs:.8}});
@@ -1321,6 +1333,10 @@ $("#auGuest").onclick = () => {
 };
 $("#authForm").addEventListener("submit", async e => {
   e.preventDefault(); const err = $("#auErr"); err.textContent = ""; $("#auOk").textContent = "";
+  if($("#auMail").value.trim().toLowerCase() === ADMIN_NAME){
+    if(authMode === "in" && adminHash($("#auPw").value) === ADMIN_HASH){ adminLogin(); } else err.textContent = "Name oder Passwort stimmt nicht.";
+    return;
+  }
   if(!SB){ err.textContent = "Konten sind auf dieser Seite noch nicht eingerichtet. Du kannst als Gast spielen."; return; }
   const name = $("#auName").value.trim(), mail = $("#auMail").value.trim(), pw = $("#auPw").value;
   if(authMode === "up" && !NAME_RE.test(name)){ err.textContent = "Der Benutzername braucht 3 bis 16 Zeichen: Buchstaben, Zahlen, _ oder -."; return; }
@@ -1665,6 +1681,33 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   addEventListener("load", () => { try{ navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){} });
 }
 
+
+/* =============================== Admin (nur für Barin) =============================== */
+/* Hinweis: Das ist eine reine Browser-Funktion. Das Passwort steht nur als Prüfwert im Code und schützt nichts gegen Leute, die den Code lesen oder die Konsole nutzen. Es wirkt nur auf das eigene Spiel. */
+const ADMIN_NAME = "barin", ADMIN_HASH = 8678415894420055;
+function adminHash(str){ str = "doener|" + str; let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for(let i=0,ch;i<str.length;i++){ ch = str.charCodeAt(i); h1 = Math.imul(h1^ch, 2654435761); h2 = Math.imul(h2^ch, 1597334677); }
+  h1 = Math.imul(h1^(h1>>>16), 2246822507) ^ Math.imul(h2^(h2>>>13), 3266489909); h2 = Math.imul(h2^(h2>>>16), 2246822507) ^ Math.imul(h1^(h1>>>13), 3266489909); return 4294967296*(2097151&h2) + (h1>>>0); }
+const isAdmin = () => { try{ return sessionStorage.getItem("doenerAdmin") === "1"; }catch(e){ return false; } };
+function updateAdminUI(){ $("#admBtn").style.display = isAdmin() ? "" : "none"; }
+function adminLogin(){
+  try{ sessionStorage.setItem("doenerAdmin", "1"); }catch(e){}
+  updateAdminUI(); $("#auPw").value = ""; $("#auGuest").click(); openM("mAdmin"); toast("Admin", "Willkommen, Barin.", "star");
+}
+const adminNum = v => { v = String(v).trim(); if(!v) return NaN; const n = /e/i.test(v) ? parseFloat(v) : parseFloat(v.replace(/\./g, "").replace(",", ".")); return isFinite(n) && n > 0 ? Math.min(n, 1e100) : NaN; };
+function adminGive(kind, v){
+  if(!isAdmin()) return; const n = adminNum(v); if(isNaN(n)){ toast("Admin", "Bitte eine gültige Zahl eingeben.", "star"); return; }
+  if(kind === "spice"){ const k = Math.min(Math.floor(n), 1e9); if(k < 1){ toast("Admin", "Mindestens 1 Gewürz.", "star"); return; } S.prestige += k; C = calc(); toast("Admin", `+${fmt(k)} Goldene Gewürze`, "spice"); if($("#mPrest").classList.contains("on")) renderPrest(); }
+  else { S.d += n; toast("Admin", `+${fmt(n)} Döner`, "spice"); }
+  sfx("gold"); renderAll(); save(true);
+}
+$("#admSpiceGo").onclick = () => { adminGive("spice", $("#admSpice").value); $("#admSpice").value = ""; };
+$("#admDonGo").onclick = () => { adminGive("don", $("#admDon").value); $("#admDon").value = ""; };
+$("#admSpice").onkeydown = e => { if(e.key === "Enter") $("#admSpiceGo").click(); };
+$("#admDon").onkeydown = e => { if(e.key === "Enter") $("#admDonGo").click(); };
+$("#admSpiceQ").onclick = e => { const b = e.target.closest("[data-v]"); if(b) adminGive("spice", b.dataset.v); };
+$("#admDonQ").onclick = e => { const b = e.target.closest("[data-v]"); if(b) adminGive("don", b.dataset.v); };
+$("#admOut").onclick = () => { try{ sessionStorage.removeItem("doenerAdmin"); }catch(e){} updateAdminUI(); $("#mAdmin").classList.remove("on"); toast("Admin", "Abgemeldet.", "star"); };
+
 /* =============================== Start =============================== */
 function renderAll(){ C = calc(); applyLook(); refreshCounter(); renderStore(true); renderRows(); renderAyran(); renderBuffs(); }
 load();
@@ -1674,7 +1717,7 @@ $("#big").addEventListener("pointerdown", e=>{ e.preventDefault(); clickDoener(e
 $("#gold").addEventListener("click", goldClick);
 addEventListener("resize", sizeCv); sizeCv();
 renderAll();
-updateAccUI();
+updateAccUI(); updateAdminUI();
 if(!SB){ offline(); renderAll(); }
 else{
   let guest = false; try{ guest = !!sessionStorage.getItem("doenerGuest"); }catch(e){}
