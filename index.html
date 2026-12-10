@@ -46,6 +46,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .counter{position:relative;z-index:2;text-align:center;margin-top:28px;padding:14px 26px;border-radius:18px;background:rgba(10,6,3,.45);backdrop-filter:blur(6px);border:1px solid var(--line)}
 .counter .n{font-family:Fraunces,serif;font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.3px}
 .counter .l{font-size:14px;color:var(--muted);margin-top:2px}
+.autobtn{margin-top:8px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.autobtn:hover{color:var(--text);border-color:rgba(242,163,58,.5)}
+.autobtn.on{background:rgba(242,163,58,.2);color:var(--gold);border-color:rgba(242,163,58,.6)}
+@media (hover:none){.kbk{display:none}}
 .counter .kb{font-size:12px;color:var(--dim);margin-top:4px}
 @media (hover:none){.counter .kb{display:none}}
 .counter .ps{font-size:14px;color:var(--accent);margin-top:6px;font-weight:600}
@@ -235,6 +239,7 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
         <div class="l">Döner</div>
         <div class="ps" id="dps">pro Sekunde: 0</div>
         <div class="kb">Leertaste klickt auch</div>
+        <button class="autobtn" id="autoBtn" aria-pressed="false"><span id="autoTxt">Autoclicker: aus</span> <span class="kbk">· W</span></button>
       </div>
       <div class="bigwrap"><div id="big" role="button" aria-label="Döner grillen"></div></div>
       <div class="buffs" id="buffs"></div>
@@ -1138,7 +1143,7 @@ nextNews();
 let lastT = performance.now(), acc = 0, saveT = 0;
 function loop(t){
   const dt = Math.min((t - lastT)/1000, 1); lastT = t;
-  if(!hold){ gain(C.dps*dt); S.dpsNow = C.dps; }
+  if(!hold){ gain(C.dps*dt); S.dpsNow = C.dps; if(autoOn){ acAcc += dt*AUTO_CPS; let n = 0; while(acAcc >= 1 && n++ < 30){ acAcc -= 1; autoClick(); } if(acAcc > 30) acAcc = 0; } }
   acc += dt; saveT += dt;
   if(acc > .15){ acc = 0; refreshCounter(); renderStore(); renderBuffs(); if(!hold) goldTick(Date.now()); checkAch(); if(tipEl && document.body.contains(tipEl)) showTip(tipFor(tipEl), tipEl); }
   if(saveT > 30){ saveT = 0; if(!hold) save(true); }
@@ -1146,15 +1151,42 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-/* Leertaste = Döner klicken (nicht beim Tippen, nicht bei offenen Fenstern, Halten zählt nur einmal) */
-const spaceOk = e => e.code === "Space" && !e.ctrlKey && !e.altKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||"")) && !e.target.isContentEditable && !document.querySelector(".modal.on") && !hold;
+/* Tastatur: Leertaste = Döner klicken, W = Autoclicker an/aus (nicht beim Tippen, nicht bei offenen Fenstern) */
+const keyBlocked = e => e.ctrlKey || e.altKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||"")) || e.target.isContentEditable || !!document.querySelector(".modal.on") || hold;
+const spaceOk = e => e.code === "Space" && !keyBlocked(e);
 addEventListener("keydown", e => {
-  if(!spaceOk(e)) return;
-  e.preventDefault(); if(e.repeat) return;
-  if(document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
-  clickDoener(e);
+  if(spaceOk(e)){
+    e.preventDefault(); if(e.repeat) return;
+    if(document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
+    clickDoener(e); return;
+  }
+  if(e.code === "KeyW" && !e.repeat && !keyBlocked(e)){ e.preventDefault(); setAuto(!autoOn); }
 });
 addEventListener("keyup", e => { if(spaceOk(e)) e.preventDefault(); });
+/* Autoclicker */
+const AUTO_CPS = 10;
+let autoOn = false, acAcc = 0, acSum = 0, acFloat = 0;
+function setAuto(on){
+  autoOn = on; acAcc = 0; acSum = 0;
+  const b = $("#autoBtn"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  $("#autoTxt").textContent = on ? "Autoclicker: an" : "Autoclicker: aus";
+}
+function autoClick(){
+  const v = C.click; gain(v); S.hand += v; S.clicks++; acSum += v;
+  const el = $("#big"); el.classList.add("press"); setTimeout(() => el.classList.remove("press"), 45);
+  const now = performance.now();
+  if(now - acFloat > 500){
+    acFloat = now;
+    if(S.opt.fx){
+      const r = el.getBoundingClientRect(), w = $("#colLeft").getBoundingClientRect();
+      const f = document.createElement("div"); f.className = "float"; f.textContent = "+" + fmtS(acSum);
+      f.style.left = (r.left - w.left + r.width/2 - 20 + (Math.random()*60-30)) + "px"; f.style.top = (r.top - w.top + r.height/3) + "px";
+      $("#colLeft").appendChild(f); setTimeout(() => f.remove(), 1100);
+    }
+    acSum = 0;
+  }
+}
+$("#autoBtn").onclick = () => { setAuto(!autoOn); $("#autoBtn").blur(); };
 addEventListener("beforeunload", ()=>{ if(!hold) save(true); });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && !hold) save(true, true); });
 </script>
