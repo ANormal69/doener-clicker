@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Döner Clicker</title>
+<meta name="description" content="Döner Clicker – grill dir dein eigenes Dönerimperium. Klicken, Upgrades kaufen, Imperium aufbauen.">
+<meta name="theme-color" content="#1a120c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 30 Q32 38 56 30 A26 24 0 0 1 8 30Z' fill='%23d9a25c'/%3E%3Cpath d='M10 30 C10 10 54 10 54 30Z' fill='%237a3d18'/%3E%3Cpath d='M12 26 q6-5 12 0 q6-5 12 0 q6-5 12 0' stroke='%236fb33a' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14100c; --bg2:#1d1712; --panel:#221a14; --panel2:#2a2019; --line:rgba(255,230,200,.08);
+  --text:#f6ede2; --muted:#b9a894; --dim:#7d6e5f; --accent:#f2a33a; --accent2:#e8542f;
+  --good:#7fcf5a; --bad:#e0624a; --gold:#ffd36b;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh;height:100dvh}
+/* ---------- Top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(#211913,#1a140f);border-bottom:1px solid var(--line);z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:800;font-size:22px;letter-spacing:.2px}
+.logo span{color:var(--accent)}
+.logo svg{width:30px;height:30px}
+.ticker{flex:1;overflow:hidden;white-space:nowrap;color:var(--muted);font-size:13.5px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker div{display:inline-block;padding-left:100%;animation:tick 28s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.navbtn{padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.15s}
+.navbtn:hover{background:rgba(255,255,255,.06);color:var(--text)}
+.navbtn.hi{color:var(--gold)}
+/* ---------- Main layout ---------- */
+.main{display:grid;grid-template-columns:minmax(320px,30%) 1fr 360px;min-height:0}
+.col{min-height:0;position:relative}
+/* Left */
+.left{background:radial-gradient(120% 80% at 50% 40%,#3a2616 0%,#22170f 55%,#140e09 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--line)}
+#rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.rays{position:absolute;left:50%;top:56%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,190,110,.07) 0 10deg,transparent 10deg 20deg);border-radius:50%;mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 60s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.counter{position:relative;z-index:2;text-align:center;margin-top:28px;padding:14px 26px;border-radius:18px;background:rgba(10,6,3,.45);backdrop-filter:blur(6px);border:1px solid var(--line)}
+.counter .n{font-family:Fraunces,serif;font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.3px}
+.counter .l{font-size:14px;color:var(--muted);margin-top:2px}
+.counter .ps{font-size:14px;color:var(--accent);margin-top:6px;font-weight:600}
+.bigwrap{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+#big{width:min(78%,340px);aspect-ratio:1;transition:transform .08s ease-out;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55));cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+#big:hover{transform:scale(1.04)}
+#big:active,#big.press{transform:scale(.95)}
+#big svg{width:100%;height:100%;display:block;animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.float{position:absolute;z-index:6;pointer-events:none;font-family:Fraunces,serif;font-weight:800;font-size:22px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);animation:fl 1.1s ease-out forwards}
+@keyframes fl{to{transform:translateY(-90px);opacity:0}}
+.crumb{position:absolute;z-index:5;pointer-events:none;width:12px;height:6px;border-radius:3px;animation:cr .9s ease-in forwards}
+@keyframes cr{to{transform:translate(var(--dx),160px) rotate(var(--rot));opacity:0}}
+.ayran{position:absolute;left:0;right:0;bottom:0;z-index:1;pointer-events:none;transition:height 1.5s ease}
+.ayran svg{position:absolute;top:-18px;left:0;width:200%;height:20px;animation:wave 7s linear infinite}
+.ayran .body{position:absolute;inset:0;background:linear-gradient(#f4f1e8,#d9d3c4)}
+@keyframes wave{to{transform:translateX(-50%)}}
+.buffs{position:relative;z-index:3;display:flex;gap:8px;margin:10px 0 18px;min-height:34px;flex-wrap:wrap;justify-content:center}
+.buff{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,211,107,.14);border:1px solid rgba(255,211,107,.4);color:var(--gold);font-size:13px;font-weight:600}
+/* Middle */
+.mid{overflow-y:auto;background:#17110d}
+.bude{position:relative;height:220px;overflow:hidden;background:linear-gradient(#2b1d13,#1a120c);border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;gap:40px;padding:0 24px}
+.bude .tiles{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000)}
+.sign{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:Fraunces,serif;font-weight:800;font-size:22px;padding:6px 22px;border-radius:10px;background:linear-gradient(#c8361d,#8f2210);box-shadow:0 0 30px rgba(232,84,47,.35),inset 0 1px 0 rgba(255,255,255,.25);white-space:nowrap;letter-spacing:.5px}
+.sign small{font-family:Inter;font-weight:500;font-size:12px;opacity:.8;margin-left:8px}
+.spit{position:relative;width:150px;height:180px}
+.counterTop{position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#bfc4c8,#7c8287);box-shadow:0 -2px 0 rgba(255,255,255,.4) inset}
+.rows{padding:10px}
+.row{position:relative;display:flex;align-items:center;gap:12px;min-height:74px;margin-bottom:8px;padding:8px 12px;border-radius:12px;background:var(--rowbg,#221a14);border:1px solid var(--line);overflow:hidden}
+.row .ri{width:46px;height:46px;flex:none}
+.row .rn{width:120px;flex:none}
+.row .rn b{display:block;font-size:14px}
+.row .rn span{font-size:12px;color:var(--muted)}
+.row .icons{flex:1;display:flex;flex-wrap:wrap;gap:2px;align-content:center}
+.row .icons svg{width:26px;height:26px;opacity:.95;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(0)}}
+.empty{padding:40px 20px;text-align:center;color:var(--dim);font-size:14px}
+/* Right / Store */
+.store{background:var(--bg2);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.sh{padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between}
+.sh h2{font-family:Fraunces,serif;font-size:20px;font-weight:800}
+.seg{display:flex;background:rgba(0,0,0,.3);border-radius:9px;padding:3px}
+.seg button{padding:4px 9px;font-size:12px;font-weight:700;color:var(--muted);border-radius:6px}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.storeScroll{overflow-y:auto;flex:1;padding:0 12px 16px}
+.sub{font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);font-weight:700;margin:10px 4px 8px}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+.up{position:relative;aspect-ratio:1;border-radius:11px;background:linear-gradient(#30251c,#241b14);border:1.5px solid var(--ring,#5a4a3a);padding:5px;transition:.12s}
+.up svg{width:100%;height:100%}
+.up:hover{transform:translateY(-2px)}
+.up.no{filter:saturate(.35) brightness(.6)}
+.up.no:hover{transform:none}
+.bld{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:linear-gradient(#2c221a,#241b15);border:1px solid var(--line);text-align:left;transition:.12s}
+.bld:hover{border-color:rgba(242,163,58,.45);background:linear-gradient(#33281e,#281e17)}
+.bld .bi{width:44px;height:44px;flex:none}
+.bld .bt{flex:1;min-width:0}
+.bld .bt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bld .bt span{font-size:13px;color:var(--good);font-weight:600}
+.bld .bc{font-family:Fraunces,serif;font-size:26px;font-weight:800;color:rgba(255,255,255,.22)}
+.bld.no{opacity:.55}
+.bld.no .bt span{color:var(--bad)}
+.bld.hidden{filter:brightness(.25) blur(.4px)}
+.bld.hidden .bt b{color:var(--dim)}
+/* Tooltip */
+#tip{position:fixed;z-index:50;max-width:330px;padding:12px 14px;border-radius:12px;background:rgba(20,15,11,.97);border:1px solid rgba(255,230,200,.16);box-shadow:0 18px 40px rgba(0,0,0,.55);font-size:13px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .1s}
+#tip.on{opacity:1}
+#tip h4{font-size:15px;margin-bottom:2px;display:flex;justify-content:space-between;gap:12px}
+#tip h4 em{font-style:normal;color:var(--accent);font-weight:700;white-space:nowrap}
+#tip .tag{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+#tip .q{color:var(--muted);font-style:italic;margin-top:6px;font-size:12.5px}
+#tip .st{margin-top:6px;color:var(--muted);font-size:12.5px}
+#tip .st b{color:var(--text)}
+/* Golden döner */
+#gold{position:fixed;z-index:30;width:96px;height:96px;cursor:pointer;display:none;filter:drop-shadow(0 0 18px rgba(255,211,107,.9));animation:gIn .6s ease, gPulse 1.6s ease-in-out infinite .6s}
+@keyframes gIn{from{transform:scale(0) rotate(-40deg);opacity:0}}
+@keyframes gPulse{50%{transform:scale(1.1) rotate(6deg)}}
+/* Toasts */
+#toasts{position:fixed;right:380px;bottom:18px;z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{display:flex;gap:12px;align-items:center;min-width:260px;max-width:340px;padding:12px 14px;border-radius:14px;background:rgba(30,22,16,.97);border:1px solid rgba(255,211,107,.35);box-shadow:0 14px 30px rgba(0,0,0,.5);animation:tIn .35s ease}
+.toast svg{width:40px;height:40px;flex:none}
+.toast b{display:block;font-size:14px}
+.toast span{font-size:12.5px;color:var(--muted)}
+.toast.out{animation:tOut .4s ease forwards}
+@keyframes tIn{from{transform:translateY(20px);opacity:0}}
+@keyframes tOut{to{transform:translateX(40px);opacity:0}}
+/* Modals */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(5,3,2,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.box{width:min(720px,100%);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid rgba(255,230,200,.12);border-radius:18px;padding:24px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.box h3{font-family:Fraunces,serif;font-size:26px;font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.box h3 button{font-size:22px;color:var(--muted);width:36px;height:36px;border-radius:10px}
+.box h3 button:hover{background:rgba(255,255,255,.07)}
+.box p{color:var(--muted);font-size:14px;line-height:1.55;margin:8px 0}
+.stats{display:grid;grid-template-columns:1fr auto;gap:8px 20px;margin-top:14px;font-size:14px}
+.stats div:nth-child(odd){color:var(--muted)}
+.stats div:nth-child(even){text-align:right;font-weight:600}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:14px}
+.ach{aspect-ratio:1;border-radius:11px;background:#2c221a;border:1.5px solid #4a3c2f;padding:6px}
+.ach svg{width:100%;height:100%}
+.ach.lock{filter:grayscale(1) brightness(.35)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:11px;background:var(--panel2);border:1px solid rgba(255,230,200,.12);font-weight:600;font-size:14px;margin:6px 6px 0 0}
+.btn:hover{border-color:rgba(242,163,58,.5)}
+.btn.pri{background:linear-gradient(#f2a33a,#d9792a);color:#2a1606;border:0}
+.btn.danger{color:#ffb4a4;border-color:rgba(224,98,74,.4)}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px ui-monospace,monospace;resize:vertical}
+.switch{width:46px;height:26px;border-radius:13px;background:#3a2e24;position:relative;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cbb9a5;transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on::after{left:23px;background:#fff}
+.prest{font-family:Fraunces,serif;font-size:44px;font-weight:800;color:var(--gold);margin:12px 0 0}
+/* Mobile */
+.tabs{display:none}
+@media (max-width:1100px){.main{grid-template-columns:minmax(300px,38%) 1fr}.mid{display:none}.main.showmid .mid{display:block}#toasts{right:18px}}
+@media (max-width:760px){
+  .app{grid-template-rows:52px 1fr 60px}
+  .app{width:100vw}.top{padding:0 8px;gap:2px;overflow:hidden}.ticker{display:none}.logo{font-size:17px;flex:1;gap:6px;min-width:0}.logo svg{width:24px;height:24px}.navbtn{padding:6px 6px;font-size:11.5px}
+  .main{grid-template-columns:1fr}
+  .col{display:none}.col.show{display:flex}.mid.show{display:block}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#1d1611;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs button{font-size:12.5px;font-weight:600;color:var(--dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .tabs button.on{color:var(--accent)}
+  .tabs svg{width:22px;height:22px}
+  #toasts{right:10px;left:10px;bottom:72px;align-items:stretch}
+  .toast{max-width:none}
+  .counter .n{font-size:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 64 64"><use href="#mini"/></svg>Döner<span>Clicker</span></div>
+    <div class="ticker"><div id="news">Willkommen in deiner Dönerbude!</div></div>
+    <button class="navbtn" data-open="mStats">Statistik</button>
+    <button class="navbtn" data-open="mAch">Erfolge</button>
+    <button class="navbtn hi" data-open="mPrest" id="prestBtn">Imperium</button>
+    <button class="navbtn" data-open="mOpt">Optionen</button>
+  </header>
+
+  <main class="main" id="main">
+    <section class="col left show" id="colLeft">
+      <canvas id="rain"></canvas>
+      <div class="rays"></div>
+      <div class="counter">
+        <div class="n" id="count">0</div>
+        <div class="l">Döner</div>
+        <div class="ps" id="dps">pro Sekunde: 0</div>
+      </div>
+      <div class="bigwrap"><div id="big" role="button" aria-label="Döner grillen"></div></div>
+      <div class="buffs" id="buffs"></div>
+      <div class="ayran" id="ayran" style="height:0">
+        <svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q12.5 0 25 10 T50 10 T75 10 T100 10 T125 10 T150 10 T175 10 T200 10 V20 H0Z" fill="#f4f1e8"/></svg>
+        <div class="body"></div>
+      </div>
+    </section>
+
+    <section class="col mid" id="colMid">
+      <div class="bude">
+        <div class="tiles"></div>
+        <div class="sign" id="budeName">Barins Dönerbude<small>seit heute</small></div>
+        <div class="spit" id="spit"></div>
+        <div class="counterTop"></div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <aside class="col store" id="colStore">
+      <div class="sh"><h2>Upgrades</h2></div>
+      <div class="storeScroll">
+        <div class="ups" id="ups"></div>
+        <div class="sh" style="padding:16px 4px 8px"><h2>Laden</h2>
+          <div class="seg" id="modeSeg"><button data-m="buy" class="on">Kaufen</button><button data-m="sell">Verkaufen</button></div>
+        </div>
+        <div class="seg" id="bulkSeg" style="margin:0 4px 10px;width:max-content"><button data-b="1" class="on">×1</button><button data-b="10">×10</button><button data-b="100">×100</button></div>
+        <div id="blds"></div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="tabs" id="tabs">
+    <button class="on" data-t="colLeft"><svg viewBox="0 0 64 64"><use href="#mini"/></svg>Döner</button>
+    <button data-t="colStore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 13h6"/></svg>Laden</button>
+    <button data-t="colMid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V10l8-6 8 6v11M9 21v-6h6v6"/></svg>Bude</button>
+  </nav>
+</div>
+
+<div id="tip"></div>
+<div id="gold" title="Goldener Döner!"></div>
+<div id="toasts"></div>
+
+<div class="modal" id="mStats"><div class="box"><h3>Statistik <button data-close>×</button></h3><div class="stats" id="statsBox"></div></div></div>
+<div class="modal" id="mAch"><div class="box"><h3>Erfolge <button data-close>×</button></h3><p id="achInfo"></p><div class="achs" id="achBox"></div></div></div>
+<div class="modal" id="mPrest"><div class="box"><h3>Dönerimperium <button data-close>×</button></h3>
+  <p>Verkaufe deine komplette Bude und gründe ein neues Imperium. Du verlierst alle Döner, Gebäude und Upgrades – behältst aber deine Erfolge und bekommst <b>Goldene Gewürze</b>. Jedes Goldene Gewürz erhöht deine Produktion dauerhaft um <b>1&nbsp;%</b>.</p>
+  <p>Goldene Gewürze werden aus allen jemals gegrillten Döner berechnet: Für jede Billion gibt es das erste, danach wächst die Grenze immer schneller.</p>
+  <div class="stats" id="prestBox"></div>
+  <div class="prest" id="prestGain">+0</div><p style="margin-top:0">Goldene Gewürze beim Neustart</p>
+  <button class="btn pri" id="doPrest">Imperium neu gründen</button>
+</div></div>
+<div class="modal" id="mOpt"><div class="box"><h3>Optionen <button data-close>×</button></h3>
+  <div class="opt"><span>Name der Bude</span><button class="btn" id="rename">Umbenennen</button></div>
+  <div class="opt"><span>Soundeffekte</span><div class="switch on" id="optSound"></div></div>
+  <div class="opt"><span>Döner-Regen und Partikel</span><div class="switch on" id="optFx"></div></div>
+  <div class="opt"><span>Zahlen kurz anzeigen (Mio., Mrd.)</span><div class="switch" id="optShort"></div></div>
+  <div style="margin-top:16px">
+    <button class="btn" id="save">Jetzt speichern</button>
+    <button class="btn" id="exp">Spielstand exportieren</button>
+    <button class="btn" id="imp">Spielstand importieren</button>
+    <button class="btn danger" id="wipe">Alles löschen</button>
+  </div>
+  <textarea id="saveTxt" placeholder="Hier erscheint dein Spielstand – oder füge einen ein und klicke auf „Spielstand importieren“."></textarea>
+  <p>Dein Fortschritt wird automatisch alle 30 Sekunden in diesem Browser gespeichert.</p>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <radialGradient id="gBread" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#f8dcaa"/><stop offset=".5" stop-color="#e3ab63"/><stop offset="1" stop-color="#b06e2c"/></radialGradient>
+    <linearGradient id="gBreadIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0d8"/><stop offset="1" stop-color="#e8c88f"/></linearGradient>
+    <linearGradient id="gMeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8692f"/><stop offset=".55" stop-color="#7f4019"/><stop offset="1" stop-color="#4c210a"/></linearGradient>
+    <linearGradient id="gMeat2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c97a3c"/><stop offset="1" stop-color="#6a3313"/></linearGradient>
+    <linearGradient id="gLett" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2f08c"/><stop offset="1" stop-color="#4f9128"/></linearGradient>
+    <radialGradient id="gTom" cx="45%" cy="40%"><stop offset="0" stop-color="#ff8a69"/><stop offset=".6" stop-color="#df3a22"/><stop offset="1" stop-color="#a3160b"/></radialGradient>
+    <linearGradient id="gPaper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9d4ca"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f0ea"/><stop offset="1" stop-color="#c9c3b7"/></linearGradient>
+    <linearGradient id="gSauce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6dfcf"/></linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#b8780f"/></linearGradient>
+    <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d7378"/><stop offset=".5" stop-color="#e5e9ec"/><stop offset="1" stop-color="#5b6166"/></linearGradient>
+    <symbol id="mini" viewBox="0 0 64 64">
+      <path d="M9 28 C8 10 56 10 55 28Z" fill="#e8c88f"/>
+      <path d="M12 27 q5-9 10-3 q4-8 10-2 q5-8 10-2 q5-6 10 1" fill="#8a4719"/>
+      <path d="M11 27 q5-5 9 0 q5-5 9 0 q5-5 9 0 q5-5 9 0 q4-4 7 0" stroke="#6fb33a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="24" cy="22" r="4" fill="#e0412a"/><circle cx="41" cy="22" r="4" fill="#e0412a"/>
+      <path d="M8 28 Q32 34 56 28 A24 22 0 0 1 8 28Z" fill="url(#gBread)"/>
+      <path d="M12 40 L52 40 L46 58 L18 58Z" fill="url(#gPaper)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+"use strict";
+/* =============================== Hilfen =============================== */
+const $ = s => document.querySelector(s);
+const LONG = ["","Tausend","Millionen","Milliarden","Billionen","Billiarden","Trillionen","Trilliarden","Quadrillionen","Quadrilliarden","Quintillionen","Quintilliarden","Sextillionen","Sextilliarden","Septillionen","Septilliarden","Oktillionen","Oktilliarden"];
+const SHORT = ["","Tsd.","Mio.","Mrd.","Bio.","Brd.","Trio.","Trd.","Quad.","Qrd.","Quin.","Qird.","Sext.","Sxd.","Sept.","Spd.","Okt.","Okd."];
+function fmt(n, dec){
+  if(!isFinite(n)) return "∞";
+  if(n < 0) return "-" + fmt(-n, dec);
+  if(n < 1e6){
+    if(dec && n < 100 && n % 1) return n.toLocaleString("de-DE",{maximumFractionDigits:1});
+    return Math.floor(n).toLocaleString("de-DE");
+  }
+  const i = Math.min(Math.floor(Math.log10(n)/3), LONG.length-1);
+  const v = n / Math.pow(1000, i);
+  const names = (S.opt.short ? SHORT : LONG);
+  return v.toLocaleString("de-DE",{maximumFractionDigits:3, minimumFractionDigits:0}) + " " + names[i];
+}
+const fmtS = n => { const o=S.opt.short; S.opt.short=true; const r=fmt(n,true); S.opt.short=o; return r; };
+const fmtTime = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h? h+" Std. ":"")+(m? m+" Min. ":"")+(h?"":x+" Sek."); };
+let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+/* =============================== Grafik =============================== */
+function doenerSVG(variant){
+  seed = 11;
+  let meat = "", lett = "", lettF = "", tom = "", onion = "", cab = "", ses = "";
+  const P = v => v.toFixed(1);
+  // Salat (geschnitten, hinten)
+  const shred = (n, y0, y1, cols) => { let o=""; for(let i=0;i<n;i++){ const x=62+rnd()*180, y=y0+rnd()*(y1-y0), l=16+rnd()*20, c=rnd()*14-7;
+    o += `<path d="M${P(x)} ${P(y)} q${P(l/2)} ${P(c)} ${P(l)} ${P(rnd()*6-3)}" stroke="${cols[Math.floor(rnd()*cols.length)]}" stroke-width="${P(3+rnd()*3)}" stroke-linecap="round" fill="none"/>`; } return o; };
+  lett = shred(46, 104, 150, ["#7fbf3f","#a6d95e","#5f9e2f","#c4ea86"]);
+  // Fleisch: dünne, unregelmäßige Späne
+  const shades = ["#7a3b17","#8f4a1f","#a65a27","#6a3112","#b9703a","#5a280c"];
+  for(let i=0;i<120;i++){
+    const x = 74 + rnd()*172, y = 90 + rnd()*76, w = 16 + rnd()*22, h = 5 + rnd()*5, a = -40 + rnd()*80;
+    const j = () => P(rnd()*2.5-1.2);
+    meat += `<g transform="rotate(${P(a)} ${P(x)} ${P(y)})"><path d="M${P(x-w/2)} ${P(y)} q${P(w*.25)} ${P(-h)} ${P(w*.5)} ${P(-h*.7)} q${P(w*.3)} ${j()} ${P(w*.5)} ${P(h*.5)} q${P(-w*.2)} ${P(h*.9)} ${P(-w*.5)} ${P(h*.6)} q${P(-w*.3)} ${j()} ${P(-w*.5)} ${P(-h*.4)}Z" fill="${shades[Math.floor(rnd()*shades.length)]}"/>`
+          + `<path d="M${P(x-w/2+2)} ${P(y-h*.35)} q${P(w*.4)} ${P(-h*.5)} ${P(w*.8)} ${P(-h*.1)}" stroke="#2e1204" stroke-width="1.3" fill="none" opacity=".55"/>`
+          + `<path d="M${P(x-w/2+3)} ${P(y+h*.15)} q${P(w*.35)} ${P(h*.25)} ${P(w*.7)} 0" stroke="#e0a066" stroke-width="1" fill="none" opacity=".5"/></g>`;
+  }
+  // Rotkohl
+  cab = shred(18, 120, 160, ["#7b2a6e","#9c3c8a","#b25aa0"]);
+  // Tomaten
+  [[100,138,15],[160,128,16],[214,140,15],[132,156,13],[244,152,12]].forEach(([x,y,r])=>{
+    tom += `<g transform="rotate(${P(rnd()*40-20)} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.8}" fill="url(#gTom)"/><ellipse cx="${x}" cy="${y}" rx="${r-3.5}" ry="${r*.8-3}" fill="none" stroke="#ff9d80" stroke-width="1.4" opacity=".6"/>`
+        + `<ellipse cx="${x-5}" cy="${y-1}" rx="2.6" ry="4" fill="#ffd2a8" opacity=".8"/><ellipse cx="${x+5}" cy="${y+1}" rx="2.6" ry="4" fill="#ffd2a8" opacity=".8"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.3}" ry="${r*.12}" fill="#fff" opacity=".5"/></g>`;
+  });
+  // Vorderer Salat-Rand
+  lettF = shred(30, 150, 172, ["#8fcb4c","#b5e070","#6aa834"]);
+  // Zwiebelringe
+  [[86,120,11],[186,114,10],[238,126,10],[136,110,9],[110,146,8]].forEach(([x,y,r])=>{
+    onion += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.55}" fill="none" stroke="#a44a86" stroke-width="2.6" transform="rotate(${P(rnd()*50-25)} ${x} ${y})"/>`;
+  });
+  // Sesam
+  for(let i=0;i<46;i++){
+    const x = 70 + rnd()*180, y = 190 + rnd()*30;
+    ses += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.6" ry="1.4" fill="${rnd()>.25?'#fff4d6':'#3a2a1c'}" transform="rotate(${(rnd()*180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" opacity=".9"/>`;
+  }
+  const gold = variant === "gold";
+  const wrap = `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="fBlur"><feGaussianBlur stdDeviation="6"/></filter><clipPath id="cFill"><path d="M44 178 C34 34 286 34 276 178 Z"/></clipPath></defs>
+  <ellipse cx="160" cy="302" rx="112" ry="11" fill="#000" opacity=".45" filter="url(#fBlur)"/>
+  <path d="M40 172 C34 60 286 60 280 172 Z" fill="url(#gBread)"/>
+  <path d="M50 172 C46 78 274 78 270 172 Z" fill="url(#gBreadIn)"/>
+  <path d="M60 120 C90 84 230 84 262 120" stroke="#fff" stroke-width="5" fill="none" opacity=".25"/>
+  <g clip-path="url(#cFill)"><path d="M66 176 C62 98 108 80 160 82 C212 80 258 98 254 176Z" fill="#6a3214"/><path d="M74 170 C74 104 116 90 160 92 C204 90 246 104 246 170Z" fill="#8a4519" opacity=".8"/>${lett}${meat}${cab}${tom}${onion}${lettF}
+  <path d="M74 116 C96 100 118 124 140 110 S182 98 200 114 S238 122 252 108" stroke="url(#gSauce)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".95"/><ellipse cx="150" cy="108" rx="16" ry="7" fill="url(#gSauce)"/><ellipse cx="214" cy="116" rx="11" ry="5" fill="url(#gSauce)"/>
+  <path d="M92 142 C110 132 126 150 146 138 S186 134 204 146" stroke="url(#gSauce)" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M112 152 q16 -8 28 2 t36 0" stroke="#d6362a" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/></g>
+  <path d="M36 170 Q160 198 284 170 A124 116 0 0 1 36 170 Z" fill="url(#gBread)"/>
+  <path d="M36 170 Q160 198 284 170" stroke="#fbe6bf" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M60 196 Q160 218 262 196" stroke="#8a4f1e" stroke-width="2" fill="none" opacity=".25"/>
+  <ellipse cx="110" cy="200" rx="44" ry="12" fill="#fff" opacity=".18"/>
+  ${ses}
+  <path d="M40 240 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 l12 -5 l12 5 L262 306 L58 306 Z" fill="url(#gPaper)"/>
+  <path d="M100 238 L110 306 M160 240 L160 306 M220 238 L210 306" stroke="#bdb6a9" stroke-width="1.4" opacity=".6"/>
+  <rect x="44" y="252" width="230" height="6" fill="#c8361d" opacity=".9"/>
+  <rect x="54" y="292" width="212" height="4" fill="#c8361d" opacity=".9"/>
+  <text x="160" y="283" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="22" fill="#9b2412" letter-spacing="3">DÖNER</text>
+  </svg>`;
+  if(!gold) return wrap;
+  return wrap.replace(/url\(#gBread\)/g,"url(#gGold)").replace(/url\(#gBreadIn\)/g,"#ffe9a0").replace(/url\(#gPaper\)/g,"url(#gGold)").replace(/url\(#gMeat2?\)/g,"#e0a11c").replace(/url\(#gLett\)/g,"#ffe27a").replace(/url\(#gTom\)/g,"#f6b928").replace(/#c8361d/g,"#a86c08").replace(/#9b2412/g,"#7a4a00");
+}
+
+function spitSVG(){
+  return `<svg viewBox="0 0 150 180" width="150" height="180">
+    <defs>
+      <pattern id="pMeat" width="40" height="14" patternUnits="userSpaceOnUse"><rect width="40" height="14" fill="#8b4a1f"/><path d="M0 4 h40" stroke="#5c2a0c" stroke-width="3"/><path d="M0 10 h40" stroke="#b56a33" stroke-width="2"/><circle cx="10" cy="7" r="2" fill="#3e1a06"/><circle cx="30" cy="2" r="1.5" fill="#d18a4c"/></pattern>
+      <linearGradient id="gShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#ffb36b" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+      <clipPath id="cCone"><path d="M28 30 L122 30 L100 156 L50 156 Z"/></clipPath>
+      <radialGradient id="gHeat" cx="50%" cy="50%"><stop offset="0" stop-color="#ffb84d"/><stop offset=".6" stop-color="#e8542f"/><stop offset="1" stop-color="#5a1405"/></radialGradient>
+    </defs>
+    <rect x="73" y="4" width="4" height="170" fill="url(#gMetal)"/>
+    <g clip-path="url(#cCone)"><rect x="-40" y="20" width="240" height="150" fill="url(#pMeat)"><animateTransform attributeName="transform" type="translate" from="0 0" to="-40 0" dur="2.4s" repeatCount="indefinite"/></rect><rect x="0" y="20" width="150" height="150" fill="url(#gShade)"/></g>
+    <ellipse cx="75" cy="30" rx="48" ry="7" fill="#a75c2a"/><ellipse cx="75" cy="30" rx="48" ry="7" fill="none" stroke="#5c2a0c" stroke-width="2"/>
+    <rect x="22" y="22" width="106" height="6" rx="3" fill="url(#gMetal)"/>
+    <rect x="44" y="156" width="62" height="6" rx="3" fill="url(#gMetal)"/>
+    <rect x="132" y="34" width="14" height="118" rx="4" fill="#2a2a2a"/>
+    <rect x="134" y="40" width="10" height="106" rx="3" fill="url(#gHeat)"><animate attributeName="opacity" values="1;.75;1" dur="1.7s" repeatCount="indefinite"/></rect>
+    <ellipse cx="110" cy="92" rx="30" ry="62" fill="#ff7a2f" opacity=".12"/>
+  </svg>`;
+}
+
+/* Gebäude-Icons (48×48) */
+const ICON = {
+  cursor:`<path d="M6 34 L32 8 l6 6 L12 40Z" fill="url(#gMetal)"/><path d="M8 34 L32 10" stroke="#fff" stroke-width="1.5" opacity=".7"/><rect x="30" y="30" width="20" height="8" rx="3" transform="rotate(45 34 34)" fill="#2b1d14"/><circle cx="36" cy="36" r="1.5" fill="#d9c3a5"/><circle cx="40" cy="40" r="1.5" fill="#d9c3a5"/>`,
+  grandma:`<circle cx="24" cy="20" r="11" fill="#f2c9a2"/><path d="M12 18 q2-12 12-12 q10 0 12 12 q-4-6-12-6 q-8 0-12 6Z" fill="#d8d6d2"/><circle cx="24" cy="6" r="5" fill="#c9c6c0"/><circle cx="19.5" cy="21" r="3.2" fill="none" stroke="#5a4636" stroke-width="1.5"/><circle cx="28.5" cy="21" r="3.2" fill="none" stroke="#5a4636" stroke-width="1.5"/><path d="M22.8 21h2.4" stroke="#5a4636" stroke-width="1.4"/><path d="M20 27 q4 3 8 0" stroke="#b5604a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M8 46 q2-14 16-14 q14 0 16 14Z" fill="#c8361d"/><path d="M17 46 v-9 h14 v9" fill="#fff" opacity=".9"/>`,
+  farm:`<path d="M6 22 L24 8 L42 22 V44 H6Z" fill="#b8341f"/><path d="M4 23 L24 7 L44 23" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/><rect x="17" y="28" width="14" height="16" fill="#6e1c10"/><path d="M17 28 L31 44 M31 28 L17 44" stroke="#fff" stroke-width="2"/><rect x="20" y="15" width="8" height="7" fill="#fff8e6"/><rect x="0" y="43" width="48" height="5" fill="#5d9a2f"/>`,
+  mine:`<path d="M4 30 h40 l-5 12 h-30Z" fill="#6a6f74"/><path d="M4 30 h40" stroke="#b8bfc4" stroke-width="2"/><circle cx="14" cy="44" r="4" fill="#2c2c2c"/><circle cx="34" cy="44" r="4" fill="#2c2c2c"/><path d="M8 30 q6-14 16-14 q10 0 16 14Z" fill="#d84a1e"/><path d="M14 30 q4-8 10-8 q6 0 10 8Z" fill="#f29a2e"/><circle cx="20" cy="22" r="2" fill="#ffd36b"/><circle cx="30" cy="24" r="1.6" fill="#8b2b0c"/>`,
+  factory:`<path d="M4 44 V24 l10 6 V24 l10 6 V24 l10 6 V12 h8 V44Z" fill="#7b828a"/><rect x="34" y="6" width="8" height="8" fill="#5b6168"/><circle cx="38" cy="5" r="4" fill="#cfd3d6" opacity=".7"/><circle cx="43" cy="2" r="3" fill="#cfd3d6" opacity=".5"/><rect x="8" y="34" width="6" height="6" fill="#ffd36b"/><rect x="18" y="34" width="6" height="6" fill="#ffd36b"/><rect x="28" y="34" width="6" height="6" fill="#ffd36b"/>`,
+  bank:`<path d="M4 18 L24 6 L44 18Z" fill="#e7d6b4"/><rect x="6" y="18" width="36" height="4" fill="#cdb68a"/><rect x="9" y="23" width="5" height="16" fill="#efe3c8"/><rect x="18" y="23" width="5" height="16" fill="#efe3c8"/><rect x="27" y="23" width="5" height="16" fill="#efe3c8"/><rect x="36" y="23" width="5" height="16" fill="#efe3c8"/><rect x="4" y="39" width="40" height="6" fill="#cdb68a"/><circle cx="24" cy="13" r="3.5" fill="url(#gGold)"/>`,
+  temple:`<path d="M24 2 v8" stroke="url(#gMetal)" stroke-width="2"/><path d="M19 6 h10 l-2 6 h-6Z" fill="#8b4a1f"/><path d="M6 24 q18-16 36 0Z" fill="url(#gGold)"/><rect x="8" y="24" width="32" height="18" fill="#f1e2c0"/><rect x="21" y="30" width="6" height="12" rx="3" fill="#8a5a1e"/><rect x="11" y="28" width="4" height="14" fill="#e2cfa3"/><rect x="33" y="28" width="4" height="14" fill="#e2cfa3"/><rect x="4" y="42" width="40" height="4" fill="#c7ae7a"/>`,
+  wizard:`<rect x="15" y="20" width="18" height="26" fill="#6b5b8f"/><path d="M12 22 L24 0 L36 22Z" fill="#3e2a7a"/><path d="M20 10 l2 4 4 .5 -3 2.6 1 4 -4-2 -4 2 1-4 -3-2.6 4-.5z" fill="#ffd36b" transform="translate(2 0) scale(.9)"/><rect x="21" y="28" width="6" height="8" rx="3" fill="#ffe27a"/><path d="M15 46 h18" stroke="#3a2e52" stroke-width="2"/><circle cx="38" cy="10" r="1.5" fill="#f3e9ff"/><circle cx="8" cy="16" r="1.2" fill="#f3e9ff"/>`,
+  shipment:`<path d="M24 2 q10 10 10 26 v8 h-20 v-8 q0-16 10-26Z" fill="#e9edf0"/><path d="M24 2 q10 10 10 26 h-20 q0-16 10-26Z" fill="url(#gMetal)" opacity=".5"/><circle cx="24" cy="20" r="4.5" fill="#4aa3df" stroke="#fff" stroke-width="2"/><path d="M14 30 l-6 10 h6Z M34 30 l6 10 h-6Z" fill="#c8361d"/><path d="M18 36 h12 l-3 10 h-6Z" fill="#ff9d2f"/><path d="M20 36 h8 l-2 6 h-4Z" fill="#ffe27a"/>`,
+  alchemy:`<path d="M18 4 h12 v14 l12 22 q2 6-5 6 H11 q-7 0-5-6 l12-22Z" fill="#e4f4ef" opacity=".55" stroke="#cfe" stroke-width="1.5"/><path d="M11 30 h26 l5 10 q2 6-5 6 H11 q-7 0-5-6Z" fill="#59d07a"/><circle cx="18" cy="38" r="2.5" fill="#c6ffd4"/><circle cx="27" cy="34" r="1.8" fill="#c6ffd4"/><circle cx="24" cy="24" r="1.5" fill="#9ee6b0"/><rect x="16" y="2" width="16" height="4" rx="2" fill="#8b4a1f"/>`,
+  portal:`<circle cx="24" cy="24" r="21" fill="#2a1240"/><circle cx="24" cy="24" r="21" fill="none" stroke="#b26cff" stroke-width="3"/><path d="M24 24 m-14 0 a14 14 0 1 1 14 14 a10 10 0 1 1 -10 -10 a6 6 0 1 1 6 6" fill="none" stroke="#e7c9ff" stroke-width="2.5"/><circle cx="24" cy="24" r="3" fill="#fff"/>`,
+  timemachine:`<circle cx="24" cy="24" r="20" fill="url(#gGold)"/><circle cx="24" cy="24" r="16" fill="#fff8e6"/><path d="M24 12 v12 l8 5" stroke="#3a2a1c" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="24" cy="24" r="2" fill="#c8361d"/><path d="M24 9 v2 M24 37 v2 M9 24 h2 M37 24 h2" stroke="#3a2a1c" stroke-width="2"/>`,
+  antimatter:`<ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#7fe0ff" stroke-width="2.2"/><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#7fe0ff" stroke-width="2.2" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="21" ry="8" fill="none" stroke="#7fe0ff" stroke-width="2.2" transform="rotate(-60 24 24)"/><circle cx="24" cy="24" r="6" fill="#c8361d"/><circle cx="22" cy="22" r="2" fill="#ffb4a4"/>`,
+  prism:`<path d="M24 4 L44 40 H4Z" fill="#dff3ff" opacity=".75" stroke="#fff" stroke-width="1.5"/><path d="M0 26 L18 24" stroke="#fff" stroke-width="2.5"/><path d="M30 22 L48 14" stroke="#ff4d4d" stroke-width="2.5"/><path d="M31 25 L48 22" stroke="#ffd34d" stroke-width="2.5"/><path d="M32 28 L48 30" stroke="#5ad85a" stroke-width="2.5"/><path d="M33 31 L48 38" stroke="#4d8bff" stroke-width="2.5"/>`,
+  glove:`<path d="M12 44 V22 q0-3 3-3 t3 3 v-10 q0-3 3-3 t3 3 v-2 q0-3 3-3 t3 3 v4 q0-3 3-3 t3 3 v20 q0 10-10 10Z" fill="var(--c,#6fb6e8)" stroke="#fff" stroke-width="1.5" stroke-opacity=".5"/><path d="M12 30 q-6-2-8 2 q4 4 8 6" fill="var(--c,#6fb6e8)"/><rect x="12" y="40" width="22" height="6" rx="2" fill="#000" opacity=".2"/>`,
+  ayran:`<path d="M12 6 h24 l-3 38 h-18Z" fill="#fff" opacity=".35" stroke="#fff" stroke-width="1.5"/><path d="M13.5 16 h21 l-2.2 28 h-16.6Z" fill="#f5f2ea"/><path d="M14 16 q5 3 10 0 t10 0" stroke="#fff" stroke-width="2" fill="none"/><rect x="28" y="2" width="3" height="20" rx="1.5" fill="#c8361d" transform="rotate(15 29 12)"/><path d="M18 20 v20" stroke="#fff" stroke-width="2" opacity=".6"/>`,
+  star:`<path d="M24 3 l6 13 14 1.5 -10.5 9.5 3 14 -12.5-7 -12.5 7 3-14 L4 17.5 18 16z" fill="url(#gGold)" stroke="#fff3b0" stroke-width="1.2"/>`,
+  spice:`<circle cx="24" cy="26" r="17" fill="url(#gGold)"/><path d="M14 26 q10-16 20 0 q-10 16-20 0Z" fill="#c8361d"/><circle cx="24" cy="26" r="3" fill="#ffd36b"/>`
+};
+const svg48 = (k, extra="") => `<svg viewBox="0 0 48 48" ${extra}>${ICON[k]||ICON.star}</svg>`;
+const miniDoener = (tint) => `<svg viewBox="0 0 64 64"><g ${tint?`style="filter:hue-rotate(${tint}deg) saturate(1.3)"`:""}><use href="#mini"/></g></svg>`;
+
+/* =============================== Daten =============================== */
+const BUILD = [
+  {k:"cursor",     n:"Dönermesser",        p:"Dönermesser",        base:15,      dps:.1,     d:"Schneidet automatisch alle 10 Sekunden einen Döner.", rowbg:"#2a2420"},
+  {k:"grandma",    n:"Döner-Oma",          p:"Döner-Omas",          base:100,     dps:1,      d:"Eine liebe Oma, die mit viel Gefühl Döner wickelt.", rowbg:"#2f2219"},
+  {k:"farm",       n:"Kalbsfarm",          p:"Kalbsfarmen",         base:1100,    dps:8,      d:"Liefert Fleisch, Salat und Tomaten direkt vom Hof.", rowbg:"#22281a"},
+  {k:"mine",       n:"Gewürzmine",         p:"Gewürzminen",         base:12000,   dps:47,     d:"Fördert Paprika, Sumak und Pul Biber aus tiefen Stollen.", rowbg:"#2b2320"},
+  {k:"factory",    n:"Spießfabrik",        p:"Spießfabriken",       base:130000,  dps:260,    d:"Produziert Dönerspieße am Fließband.", rowbg:"#23262a"},
+  {k:"bank",       n:"Dönerbank",          p:"Dönerbanken",         base:1.4e6,   dps:1400,   d:"Vergibt Kredite in Döner – mit Soßenzinsen.", rowbg:"#2a2719"},
+  {k:"temple",     n:"Dönertempel",        p:"Dönertempel",         base:2e7,     dps:7800,   d:"Ein heiliger Ort, an dem der Spieß ewig dreht.", rowbg:"#2c2615"},
+  {k:"wizard",     n:"Knoblauch-Zauberturm",p:"Knoblauch-Zaubertürme",base:3.3e8, dps:44000,  d:"Zauberer beschwören Döner mit Knoblauchsoßen-Magie.", rowbg:"#241f30"},
+  {k:"shipment",   n:"Döner-Rakete",       p:"Döner-Raketen",       base:5.1e9,   dps:260000, d:"Bringt frische Döner vom Dönerplaneten.", rowbg:"#1c2430"},
+  {k:"alchemy",    n:"Alchemie-Grill",     p:"Alchemie-Grills",     base:7.5e10,  dps:1.6e6,  d:"Verwandelt Gold in Döner. Lohnt sich.", rowbg:"#1a2b22"},
+  {k:"portal",     n:"Soßenportal",        p:"Soßenportale",        base:1e12,    dps:1e7,    d:"Öffnet ein Tor in die Soßendimension.", rowbg:"#26172f"},
+  {k:"timemachine",n:"Döner-Zeitmaschine", p:"Döner-Zeitmaschinen", base:1.4e13,  dps:6.5e7,  d:"Holt Döner aus der Vergangenheit, bevor sie gegessen wurden.", rowbg:"#2c2617"},
+  {k:"antimatter", n:"Antimaterie-Spieß",  p:"Antimaterie-Spieße",  base:1.7e14,  dps:4.3e8,  d:"Verdichtet Antimaterie zu perfektem Kalbfleisch.", rowbg:"#162730"},
+  {k:"prism",      n:"Scharfprisma",       p:"Scharfprismen",       base:2.1e15,  dps:2.9e9,  d:"Bricht Licht in seine scharfen Bestandteile – und in Döner.", rowbg:"#272233"}
+];
+const TIER_AT = [1,5,25,50,100,150,200], TIER_MULT=[10,50,500,5e4,5e6,5e8,5e10];
+const TIER_RING = ["#b07a46","#c9ced3","#f2c14e","#9fe3ff","#ff5f6d","#d9a7ff","#ffffff"];
+const TIER_NAMES = {
+  grandma:["Frisches Fladenbrot","Omas Geheimrezept","Gestrickte Schürzen","Rheumasalbe","Lesebrille mit Goldrand","Kaffeekränzchen","Unsterbliche Omas"],
+  farm:["Bio-Dünger","Glückliche Kälber","Gewächshäuser","Tomaten-Gentechnik","Salat-Hydrokultur","Weidebarone","Ewiger Sommer"],
+  mine:["Schärfere Spitzhacken","Paprika-Bohrer","Sumak-Sprengstoff","Pul-Biber-Laser","Kreuzkümmel-Tunnel","Erdkern-Gewürze","Gewürzplaneten-Abbau"],
+  factory:["Ölige Fließbänder","Kinderfreie Spießpressen","Roboter-Wickler","Dönerdrucker 3D","Vollautomatischer Drehgrill","Quantenfließband","Die Ewige Fabrik"],
+  bank:["Soßensparbuch","Dönerkredit","Börsen-Spieß","Fleischaktien","Offshore-Imbiss","Zentralbank der Soße","Dönerwährung"],
+  temple:["Goldene Spieße","Heilige Knoblauchzehen","Weihrauch aus Kreuzkümmel","Prophezeiung des Fladenbrots","Dönergötter","Ewiger Drehspieß","Erleuchtung mit alles"],
+  wizard:["Zauberhüte aus Folie","Magische Zwiebeln","Zauberstab-Spieß","Knoblauchgeister","Arkane Soßenkunde","Erzmagier-Kittel","Allwissende Knolle"],
+  shipment:["Vanille-Nebel-Treibstoff","Warp-Grill","Kryo-Kühlboxen","Dönerplanet Alpha","Hyperraum-Lieferdienst","Galaktischer Imbiss","Universelle Dönerkette"],
+  alchemy:["Antimon-Zwiebeln","Essenz der Soße","Wahrer Kebab-Stein","Ambrosia-Ayran","Aqua Knoblauchia","Ursprünglicher Grill","Stein der Döner"],
+  portal:["Soßen-Stabilisatoren","Dimensionsschlitz","Zwischenwelt-Imbiss","Fremde Gewürze","Portalstürme","Multiversum-Soße","Grenzenloser Spieß"],
+  timemachine:["Flux-Fleischwolf","Zeitparadox-Soße","Döner von morgen","Gestern-Zwiebeln","Ewige Mittagspause","Zeitschleifen-Grill","Ende aller Zeiten"],
+  antimatter:["Sub-Fleisch-Teilchen","Strangelet-Salat","Big-Bang-Spieß","Schwarzes-Loch-Grill","Quarkknödel","Higgs-Döner","Kosmische Soße"],
+  prism:["Gläserne Spieße","Regenbogensoße","Lichtdöner","Schärfespektrum","Strahlender Grill","Leuchtende Zwiebel","Reinstes Licht"]
+};
+const CURSOR_UP = [
+  {at:1,  cost:100,   n:"Geschliffene Klinge", d:"Klicks und Dönermesser sind <b>doppelt</b> so effizient.", x2:true},
+  {at:1,  cost:500,   n:"Doppelklinge",        d:"Klicks und Dönermesser sind <b>doppelt</b> so effizient.", x2:true},
+  {at:10, cost:1e4,   n:"Damaszener Stahl",    d:"Klicks und Dönermesser sind <b>doppelt</b> so effizient.", x2:true},
+  {at:25, cost:1e5,   n:"Tausend Messer",      d:"Klicks und Dönermesser bekommen <b>+0,1</b> Döner für jedes Gebäude, das kein Messer ist.", flat:.1},
+  {at:50, cost:1e7,   n:"Million Messer",      d:"Der Bonus von Tausend Messer wird <b>verfünffacht</b>.", flatMul:5},
+  {at:100,cost:1e8,   n:"Milliarde Messer",    d:"Der Bonus von Tausend Messer wird <b>verzehnfacht</b>.", flatMul:10},
+  {at:150,cost:1e9,   n:"Billion Messer",      d:"Der Bonus von Tausend Messer wird <b>verzwanzigfacht</b>.", flatMul:20},
+  {at:200,cost:1e10,  n:"Billiarde Messer",    d:"Der Bonus von Tausend Messer wird <b>verzwanzigfacht</b>.", flatMul:20}
+];
+const GRANDMA_TYPES = ["Bäuerinnen-Omas","Bergbau-Omas","Fabrik-Omas","Banker-Omas","Priester-Omas","Hexen-Omas","Raumfahrt-Omas","Alchemisten-Omas","Portal-Omas","Zeitreise-Omas","Quanten-Omas","Regenbogen-Omas"];
+const FLAVORS = [
+  ["Knoblauchsoße",9.99e5,2,0],["Kräutersoße",5e6,2,40],["Scharfe Soße",1e7,2,-30],["Mit alles",5e7,3,0],["Extra Fleisch",1e8,3,-15],
+  ["Schafskäse",5e8,4,60],["Halloumi",1e9,4,30],["Dürüm",5e9,5,15],["Lahmacun",1e10,5,-40],["Iskender",5e10,5,-20],
+  ["Pide",1e11,5,20],["Börek",5e11,5,45],["Baklava",1e12,6,90],["Ayran deluxe",5e12,6,150],["Kumpir",1e13,7,70],
+  ["Gold-Döner",5e13,8,35],["Trüffel-Döner",1e14,8,-60],["Wagyu-Döner",5e14,10,-10],["Döner mit Blattgold",1e15,10,40],["Galaktischer Döner",5e15,12,200],
+  ["Döner der Unendlichkeit",1e17,12,250],["Der allerletzte Döner",1e19,15,300]
+];
+const GLOVES = [["Plastikhandschuhe",5e4,1e3,"#9ad4ff"],["Latexhandschuhe",5e6,1e5,"#ffffff"],["Grillhandschuhe",5e8,1e7,"#e8542f"],["Kettenhandschuhe",5e10,1e9,"#b9c1c7"],["Titanhandschuhe",5e12,1e11,"#7a8b99"],["Goldhandschuhe",5e14,1e13,"#ffc83d"],["Diamanthandschuhe",5e16,1e15,"#9fe3ff"]];
+const KITTENS = [["Ayran-Lehrling",9e6,13,.1],["Ayran-Geselle",9e9,25,.125],["Ayran-Meister",9e12,50,.15],["Ayran-Großmeister",9e15,75,.175],["Ayran-Legende",9e18,100,.2]];
+const QUOTES = ["„Einmal mit alles, bitte!“","„Scharf? Ja, aber nicht zu viel.“","„Zum Mitnehmen oder hier essen?“","„Salat, Tomate, Zwiebel – alles?“","„Bruder, das geht aufs Haus.“","„Der Spieß dreht sich, das Leben auch.“"];
+
+/* Upgrades erzeugen */
+const UP = [];
+CURSOR_UP.forEach((u,i)=> UP.push({id:"cur"+i, n:u.n, cost:u.cost, d:u.d, icon:()=>svg48("cursor"), ring:TIER_RING[Math.min(i,6)], tag:"Dönermesser-Upgrade",
+  unlock:()=> S.b[0] >= u.at, fx:u}));
+BUILD.forEach((b,bi)=>{ if(bi===0) return;
+  TIER_NAMES[b.k].forEach((name,t)=> UP.push({id:b.k+t, n:name, cost:b.base*TIER_MULT[t], d:`${b.p} sind <b>doppelt</b> so effizient.`, icon:()=>svg48(b.k), ring:TIER_RING[t], tag:b.n+"-Upgrade",
+    unlock:()=> S.b[bi] >= TIER_AT[t], fx:{bmul:bi}}));
+});
+BUILD.forEach((b,bi)=>{ if(bi<2) return;
+  UP.push({id:"gm"+bi, n:GRANDMA_TYPES[bi-2], cost:b.base*50, d:`Döner-Omas sind <b>doppelt</b> so effizient. ${b.p} bekommen <b>+1&nbsp;%</b> Produktion pro ${bi-1===1?"":(bi-1)+" "}Oma${bi-1===1?"":"s"}.`, icon:()=>svg48("grandma"), ring:"#e8a0c8", tag:"Oma-Upgrade",
+    unlock:()=> S.b[bi] >= 15 && S.b[1] >= 1, fx:{gsyn:bi}});
+});
+FLAVORS.forEach(([n,c,p,tint],i)=> UP.push({id:"fl"+i, n, cost:c, d:`Die Döner-Produktion steigt um <b>${p}&nbsp;%</b>.`, icon:()=>miniDoener(tint), ring:"#f2a33a", tag:"Döner-Sorte", q:QUOTES[i%QUOTES.length],
+  unlock:()=> S.all >= c/3, fx:{pct:p}}));
+GLOVES.forEach(([n,c,u,col],i)=> UP.push({id:"gl"+i, n, cost:c, d:`Klicken bringt zusätzlich <b>1&nbsp;%</b> deiner Döner pro Sekunde.`, icon:()=>svg48("glove",`style="--c:${col}"`), ring:col, tag:"Klick-Upgrade",
+  unlock:()=> S.hand >= u, fx:{clickPct:.01}}));
+KITTENS.forEach(([n,c,a,f],i)=> UP.push({id:"ay"+i, n, cost:c, d:`Dein Ayran-Stand erhöht die Produktion. Jeder Erfolg füllt das Ayran um 4&nbsp;%.`, icon:()=>svg48("ayran"), ring:"#e9e4d6", tag:"Ayran-Upgrade",
+  unlock:()=> achCount() >= a, fx:{kitten:f}}));
+UP.push({id:"lucky1", n:"Glücks-Zwiebel", cost:777777, d:"Goldene Döner erscheinen <b>doppelt</b> so oft.", icon:()=>miniDoener(45), ring:"#ffd36b", tag:"Goldener-Döner-Upgrade", unlock:()=>S.gold>=7, fx:{gfreq:2}});
+UP.push({id:"lucky2", n:"Glücks-Soße", cost:77777777, d:"Effekte von Goldenen Döner halten <b>doppelt</b> so lange.", icon:()=>miniDoener(45), ring:"#ffd36b", tag:"Goldener-Döner-Upgrade", unlock:()=>S.gold>=27, fx:{gdur:2}});
+UP.push({id:"lucky3", n:"Glückliches Fladenbrot", cost:7.7e10, d:"Goldene Döner bleiben <b>doppelt</b> so lange sichtbar.", icon:()=>miniDoener(45), ring:"#ffd36b", tag:"Goldener-Döner-Upgrade", unlock:()=>S.gold>=77, fx:{gstay:2}});
+const UPMAP = Object.fromEntries(UP.map(u=>[u.id,u]));
+
+/* Erfolge */
+const ACH = [];
+const addA = (id,n,d,ic,cond)=>ACH.push({id,n,d,ic,cond});
+[[1,"Erster Bissen","Grille deinen ersten Döner."],[1e3,"Imbiss-Anfänger","Grille 1.000 Döner."],[1e5,"Stammkunde","Grille 100.000 Döner."],[1e6,"Dönermillionär","Grille 1 Million Döner."],[1e8,"Spießbürger","Grille 100 Millionen Döner."],[1e9,"Dönermilliardär","Grille 1 Milliarde Döner."],[1e11,"Soßenbaron","Grille 100 Milliarden Döner."],[1e12,"Billionen-Bude","Grille 1 Billion Döner."],[1e14,"Imperator des Spießes","Grille 100 Billionen Döner."],[1e15,"Dönergott","Grille 1 Billiarde Döner."],[1e18,"Universum mit alles","Grille 1 Trillion Döner."],[1e21,"Jenseits der Soße","Grille 1 Trilliarde Döner."]]
+  .forEach(([v,n,d],i)=>addA("all"+i,n,d,"star",()=>S.all>=v));
+[[1,"Es dreht sich","1 Döner pro Sekunde."],[10,"Kleiner Imbiss","10 Döner pro Sekunde."],[100,"Mittagsansturm","100 Döner pro Sekunde."],[1e3,"Dönerkette","1.000 Döner pro Sekunde."],[1e5,"Fließband-Fleisch","100.000 Döner pro Sekunde."],[1e6,"Dönersturm","1 Million pro Sekunde."],[1e9,"Döner-Supernova","1 Milliarde pro Sekunde."],[1e12,"Spieß der Ewigkeit","1 Billion pro Sekunde."]]
+  .forEach(([v,n,d],i)=>addA("dps"+i,n,d,"spice",()=>S.dpsNow>=v));
+[[1,"Klick","Klicke einmal auf den Döner."],[100,"Fleißiger Finger","Klicke 100-mal."],[1000,"Sehnenscheide in Gefahr","Klicke 1.000-mal."],[1e4,"Döner-Trommler","Klicke 10.000-mal."]]
+  .forEach(([v,n,d],i)=>addA("clk"+i,n,d,"glove",()=>S.clicks>=v));
+const GEN=["s","","","","","","r","r","","r","s","","r","s"];
+BUILD.forEach((b,bi)=>[[1,"Erste"+GEN[bi]+" "+b.n],[50,b.p+" im Dutzend billiger"],[100,"Hundert "+b.p]].forEach(([v,n],j)=>addA("b"+bi+"_"+j,n,`Besitze ${v} ${v===1?b.n:b.p}.`,b.k,()=>S.b[bi]>=v)));
+[[1,"Goldrausch","Klicke einen Goldenen Döner."],[7,"Glückspilz","Klicke 7 Goldene Döner."],[27,"Goldfinger","Klicke 27 Goldene Döner."],[77,"Midas mit alles","Klicke 77 Goldene Döner."]]
+  .forEach(([v,n,d],i)=>addA("g"+i,n,d,"star",()=>S.gold>=v));
+[[100,"Ganzes Viertel","Besitze insgesamt 100 Gebäude."],[500,"Döner-Stadt","Besitze insgesamt 500 Gebäude."],[1000,"Döner-Metropole","Besitze insgesamt 1.000 Gebäude."]]
+  .forEach(([v,n,d],i)=>addA("tb"+i,n,d,"factory",()=>totalB()>=v));
+addA("pr0","Neuanfang","Gründe dein Imperium einmal neu.","spice",()=>S.resets>=1);
+addA("up0","Aufgerüstet","Kaufe 20 Upgrades.","star",()=>S.ups.length>=20);
+addA("up1","Voll ausgestattet","Kaufe 75 Upgrades.","star",()=>S.ups.length>=75);
+addA("sell","Ausverkauf","Verkaufe ein Gebäude.","bank",()=>S.sold>=1);
+
+/* =============================== Zustand =============================== */
+const KEY = "doenerClicker_v1";
+const fresh = () => ({d:0, all:0, allTime:0, hand:0, clicks:0, gold:0, sold:0, b:BUILD.map(()=>0), ups:[], achs:[], prestige:0, resets:0, start:Date.now(), runStart:Date.now(), last:Date.now(), name:"Barins Dönerbude", buffs:[], opt:{sound:true, fx:true, short:false}});
+let S = fresh();
+let mode = "buy", bulk = 1;
+function load(){
+  try{ const raw = localStorage.getItem(KEY); if(raw) S = Object.assign(fresh(), JSON.parse(raw)); }catch(e){}
+  S.b = BUILD.map((_,i)=>S.b[i]||0); S.opt = Object.assign({sound:true,fx:true,short:false}, S.opt||{});
+  S.buffs = (S.buffs||[]).filter(b=>b.end>Date.now());
+}
+function save(silent){ S.last = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); if(!silent) toast("Gespeichert","Dein Spielstand ist sicher.","star"); }catch(e){} }
+
+const has = id => S.ups.includes(id);
+const totalB = () => S.b.reduce((a,c)=>a+c,0);
+const achCount = () => S.achs.length;
+const milk = () => achCount()*0.04;
+
+/* =============================== Berechnung =============================== */
+function calc(){
+  let curMul = 1, flat = 0, flatMul = 1, clickPct = 0, pct = 0, kit = 1, gfreq = 1, gdur = 1, gstay = 1;
+  const bm = BUILD.map(()=>1), syn = BUILD.map(()=>0);
+  for(const id of S.ups){ const u = UPMAP[id]; if(!u) continue; const f = u.fx;
+    if(f.x2) curMul *= 2; if(f.flat) flat += f.flat; if(f.flatMul) flatMul *= f.flatMul;
+    if(f.bmul!==undefined) bm[f.bmul] *= 2;
+    if(f.gsyn!==undefined){ bm[1] *= 2; syn[f.gsyn] = 1; }
+    if(f.pct) pct += f.pct; if(f.clickPct) clickPct += f.clickPct;
+    if(f.kitten) kit *= (1 + milk()*f.kitten);
+    if(f.gfreq) gfreq *= f.gfreq; if(f.gdur) gdur *= f.gdur; if(f.gstay) gstay *= f.gstay;
+  }
+  const nonCur = totalB() - S.b[0];
+  const flatAdd = flat*flatMul*nonCur;
+  const global = (1 + pct/100) * (1 + S.prestige*0.01) * kit;
+  let buffMul = 1, clickBuff = 1;
+  for(const b of S.buffs){ if(b.t==="frenzy") buffMul *= 7; if(b.t==="click") clickBuff *= 777; }
+  const per = BUILD.map((b,i)=>{
+    if(i===0) return (b.dps*curMul + flatAdd) * global;
+    let m = bm[i]; if(syn[i]) m *= 1 + 0.01*S.b[1]/(i-1);
+    return b.dps * m * global;
+  });
+  const raw = per.reduce((a,p,i)=>a+p*S.b[i],0);
+  const dps = raw * buffMul;
+  const click = ((1*curMul + flatAdd) * global + clickPct*dps) * clickBuff * (S.buffs.some(b=>b.t==="frenzy")?7:1);
+  return {per, dps, raw, click, gfreq, gdur, gstay, global};
+}
+let C = calc();
+const costOf = (i, n=1) => { const b = BUILD[i], o = S.b[i]; return Math.ceil(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15); };
+const sellOf = (i, n=1) => { n = Math.min(n, S.b[i]); if(!n) return 0; const b = BUILD[i], o = S.b[i]-n; return Math.floor(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15*.25); };
+
+/* =============================== Aktionen =============================== */
+function gain(x){ S.d += x; S.all += x; S.allTime += x; }
+function clickDoener(e){
+  const v = C.click; gain(v); S.hand += v; S.clicks++;
+  sfx("click");
+  const el = $("#big"); el.classList.add("press"); setTimeout(()=>el.classList.remove("press"),70);
+  if(S.opt.fx){
+    const r = el.getBoundingClientRect(), wrap = $("#colLeft").getBoundingClientRect();
+    const x = (e && e.clientX ? e.clientX : r.left+r.width/2) - wrap.left, y = (e && e.clientY ? e.clientY : r.top+r.height/2) - wrap.top;
+    const f = document.createElement("div"); f.className = "float"; f.textContent = "+" + fmtS(v); f.style.left = (x-20)+"px"; f.style.top = (y-30)+"px";
+    $("#colLeft").appendChild(f); setTimeout(()=>f.remove(),1100);
+    for(let i=0;i<5;i++){ const c = document.createElement("div"); c.className="crumb";
+      c.style.background = ["#8a4719","#6fb33a","#e0412a","#e3ab63","#fff"][i];
+      c.style.left = x+"px"; c.style.top = y+"px"; c.style.setProperty("--dx",(Math.random()*120-60)+"px"); c.style.setProperty("--rot",(Math.random()*720-360)+"deg");
+      $("#colLeft").appendChild(c); setTimeout(()=>c.remove(),900); }
+  }
+  refreshCounter();
+}
+function buyB(i){
+  if(mode==="sell"){ const n = Math.min(bulk, S.b[i]); if(!n) return; const g = sellOf(i,n); S.b[i]-=n; S.d+=g; S.sold+=n; sfx("sell"); }
+  else { const c = costOf(i,bulk); if(S.d < c) return; S.d -= c; S.b[i] += bulk; sfx("buy"); }
+  C = calc(); renderStore(true); renderRows(); refreshCounter();
+}
+function buyU(id){
+  const u = UPMAP[id]; if(!u || has(id) || S.d < u.cost) return;
+  S.d -= u.cost; S.ups.push(id); sfx("up"); hideTip();
+  C = calc(); renderStore(true); refreshCounter();
+}
+
+/* =============================== Goldener Döner =============================== */
+let goldNext = Date.now() + 60e3 + Math.random()*90e3, goldHide = 0;
+function goldTick(now){
+  const g = $("#gold");
+  if(g.style.display==="block"){ if(now > goldHide) g.style.display = "none"; return; }
+  if(now > goldNext){
+    const w = innerWidth, h = innerHeight;
+    g.style.left = (40 + Math.random()*(w-180))+"px"; g.style.top = (80 + Math.random()*(h-220))+"px";
+    g.style.display = "block"; goldHide = now + 13000*C.gstay;
+    goldNext = now + (90e3 + Math.random()*210e3)/C.gfreq;
+  }
+}
+function goldClick(){
+  const g = $("#gold"); g.style.display = "none"; S.gold++; sfx("gold");
+  const r = Math.random(), dur = C.gdur;
+  if(r < .1 && C.dps > 0){ addBuff("click", 13*dur); toast("Klickwahn!","Klicks sind 13 Sekunden lang 777-mal so stark.","glove"); }
+  else if(r < .55 && C.dps > 0){ addBuff("frenzy", 77*dur); toast("Dönerrausch!","Produktion 77 Sekunden lang ×7.","star"); }
+  else { const v = Math.min(S.d*.15, C.raw*900) + 13; gain(v); toast("Glückstreffer!",`+${fmt(v)} Döner`,"spice"); }
+  C = calc(); refreshCounter();
+}
+function addBuff(t, s){ S.buffs = S.buffs.filter(b=>b.t!==t); S.buffs.push({t, end:Date.now()+s*1000, dur:s}); C = calc(); }
+function renderBuffs(){
+  const now = Date.now(); const before = S.buffs.length;
+  S.buffs = S.buffs.filter(b=>b.end>now); if(S.buffs.length !== before) C = calc();
+  $("#buffs").innerHTML = S.buffs.map(b=>`<div class="buff">${b.t==="frenzy"?"🔥 Dönerrausch ×7":"👆 Klickwahn ×777"} · ${Math.ceil((b.end-now)/1000)} s</div>`).join("");
+}
+
+/* =============================== Darstellung =============================== */
+function refreshCounter(){
+  $("#count").textContent = fmt(S.d);
+  $("#dps").textContent = "pro Sekunde: " + fmt(C.dps, true);
+  document.title = fmtS(S.d) + " Döner – Döner Clicker";
+}
+let storeSig = "";
+function renderStore(force){
+  // Upgrades
+  const avail = UP.filter(u=>!has(u.id) && u.unlock()).sort((a,b)=>a.cost-b.cost);
+  const sig = avail.map(u=>u.id+(S.d>=u.cost?1:0)).join() + "|" + BUILD.map((b,i)=>S.b[i]+":"+(mode==="buy"?(S.d>=costOf(i,bulk)?1:0):1)).join() + mode + bulk + S.opt.short;
+  if(!force && sig === storeSig) return; storeSig = sig;
+  $("#ups").innerHTML = avail.length ? avail.map(u=>`<button class="up ${S.d>=u.cost?"":"no"}" style="--ring:${u.ring}" data-u="${u.id}">${u.icon()}</button>`).join("")
+    : `<div style="grid-column:1/-1;color:var(--dim);font-size:13px;padding:6px 4px">Noch keine Upgrades verfügbar – kauf Gebäude oder grill mehr Döner.</div>`;
+  // Gebäude
+  let html = "", shownLocked = 0;
+  BUILD.forEach((b,i)=>{
+    const unlocked = S.b[i]>0 || S.all >= b.base*0.6 || i===0 || (i>0 && S.b[i-1]>0);
+    if(!unlocked){ if(shownLocked++ >= 1) return; }
+    const price = mode==="buy" ? costOf(i,bulk) : sellOf(i,bulk);
+    const can = mode==="buy" ? S.d >= price : S.b[i] > 0;
+    html += `<button class="bld ${can?"":"no"} ${unlocked?"":"hidden"}" data-b="${i}"><div class="bi">${unlocked?svg48(b.k):svg48(b.k,'style="filter:brightness(0)"')}</div>
+      <div class="bt"><b>${unlocked?b.n:"???"}</b><span>${mode==="sell"?"+":""}${fmt(price)}</span></div><div class="bc">${S.b[i]||""}</div></button>`;
+  });
+  $("#blds").innerHTML = html;
+}
+function renderRows(){
+  const rows = BUILD.map((b,i)=>{ if(!S.b[i]) return "";
+    const n = Math.min(S.b[i], 60);
+    return `<div class="row" style="--rowbg:${b.rowbg}"><div class="ri">${svg48(b.k)}</div><div class="rn"><b>${b.p}</b><span>${S.b[i]} Stück</span></div><div class="icons">${svg48(b.k).repeat(n)}</div></div>`; }).join("");
+  $("#rows").innerHTML = rows || `<div class="empty">Deine Bude ist noch leer. Kauf im Laden dein erstes Dönermesser!</div>`;
+  $("#budeName").innerHTML = escapeHtml(S.name) + `<small>${fmt(totalB())} Gebäude</small>`;
+}
+const escapeHtml = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* Ayran-Level */
+function renderAyran(){ $("#ayran").style.height = Math.min(achCount()/ACH.length*42, 42) + "%"; }
+
+/* Tooltip */
+const tip = $("#tip");
+function showTip(html, el){
+  tip.innerHTML = html; tip.classList.add("on");
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left - tw - 12, y = r.top + r.height/2 - th/2;
+  if(x < 8) x = Math.min(r.right + 12, innerWidth - tw - 8);
+  if(innerWidth < 760){ x = (innerWidth - tw)/2; y = r.top - th - 10; if(y < 8) y = r.bottom + 10; }
+  tip.style.left = x+"px"; tip.style.top = Math.max(8, Math.min(y, innerHeight - th - 8))+"px";
+}
+function hideTip(){ tip.classList.remove("on"); tipEl = null; }
+let tipEl = null;
+function tipFor(el){
+  if(el.dataset.u){ const u = UPMAP[el.dataset.u];
+    return `<div class="tag">${u.tag}</div><h4>${u.n}<em>${fmt(u.cost)}</em></h4><div>${u.d}</div>${u.q?`<div class="q">${u.q}</div>`:""}`; }
+  if(el.dataset.b!==undefined){ const i = +el.dataset.b, b = BUILD[i];
+    const unlocked = !el.classList.contains("hidden");
+    if(!unlocked) return `<h4>???</h4><div>Grill mehr Döner, um dieses Gebäude freizuschalten.</div>`;
+    const each = C.per[i] * (S.buffs.some(x=>x.t==="frenzy")?7:1), tot = each*S.b[i];
+    return `<div class="tag">Gebäude · ${S.b[i]} im Besitz</div><h4>${b.n}<em>${fmt(mode==="buy"?costOf(i,bulk):sellOf(i,bulk))}</em></h4><div>${b.d}</div>
+      <div class="st">Jedes Gebäude produziert <b>${fmt(each,true)}</b> Döner/s.${S.b[i]?`<br>Alle zusammen: <b>${fmt(tot,true)}</b> Döner/s (${C.dps?((tot/C.dps*100).toLocaleString("de-DE",{maximumFractionDigits:1})):0}&nbsp;%).`:""}</div>`; }
+  return "";
+}
+document.addEventListener("pointerover", e=>{ if(e.pointerType==="touch") return; const el = e.target.closest("[data-u],[data-b]"); if(!el || el.closest(".seg")) return; tipEl = el; showTip(tipFor(el), el); });
+document.addEventListener("pointerout", e=>{ const el = e.target.closest("[data-u],[data-b]"); if(el && !el.contains(e.relatedTarget)) hideTip(); });
+let lastTouch = null;
+$("#colStore").addEventListener("click", e=>{
+  const el = e.target.closest("[data-u],[data-b]"); if(!el || el.closest(".seg")) return;
+  if(matchMedia("(hover:none)").matches && el.dataset.u){ if(lastTouch !== el.dataset.u){ lastTouch = el.dataset.u; tipEl = el; showTip(tipFor(el)+`<div class="st">Nochmal tippen zum Kaufen.</div>`, el); return; } }
+  lastTouch = null;
+  if(el.dataset.u) buyU(el.dataset.u); else buyB(+el.dataset.b);
+  if(tipEl && document.body.contains(tipEl) && !matchMedia("(hover:none)").matches){ const n = document.querySelector(`[data-b="${el.dataset.b}"]`); if(n && el.dataset.b!==undefined){ tipEl=n; showTip(tipFor(n), n);} }
+});
+
+/* Toasts */
+function toast(t, s, ic){
+  const d = document.createElement("div"); d.className = "toast"; d.innerHTML = `${svg48(ic)}<div><b>${t}</b><span>${s}</span></div>`;
+  d.onclick = () => d.remove(); const T=$("#toasts"); T.appendChild(d); while(T.children.length>3) T.firstChild.remove();
+  setTimeout(()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),400); }, 4500);
+}
+
+/* Erfolge prüfen */
+function checkAch(){
+  let changed = false;
+  for(const a of ACH){ if(!S.achs.includes(a.id) && a.cond()){ S.achs.push(a.id); changed = true; toast("Erfolg freigeschaltet: " + a.n, a.d, a.ic); sfx("ach"); } }
+  if(changed){ C = calc(); renderAyran(); }
+}
+
+/* News */
+const NEWS = [
+  () => "Lokalzeitung: „Neue Dönerbude eröffnet – Anwohner riechen Knoblauch bis zum Bahnhof.“",
+  () => `${S.name} meldet: ${fmt(S.all)} Döner in diesem Imperium gegrillt.`,
+  () => "Umfrage: 9 von 10 Deutschen wollen „mit alles“. Der zehnte lügt.",
+  () => "Wissenschaftler bestätigen: Döner um 3 Uhr nachts schmeckt 40 % besser.",
+  () => "Bürgermeister fordert Dönerpreisbremse. Die Bude antwortet mit Extra-Soße.",
+  () => S.b[1] ? `Döner-Omas streiken nicht – sie wickeln nur schneller. (${S.b[1]} Omas im Dienst)` : "Gerücht: Omas sollen die besten Döner wickeln.",
+  () => S.b[2] ? "Kalbsfarm meldet Rekordernte bei Tomaten. Der Salat ist knackiger denn je." : "Bauern suchen Abnehmer für Kalbfleisch und knackigen Salat.",
+  () => S.b[3] ? "Gewürzmine stößt auf riesige Pul-Biber-Ader. Arbeiter niesen seit Tagen." : "Geologen vermuten Paprika-Vorkommen unter der Stadt.",
+  () => S.b[5] ? "Dönerbank senkt den Leitzins auf 0,5 Soßen." : "Finanzexperten: „Döner ist die stabilste Währung.“",
+  () => S.b[7] ? "Knoblauch-Zauberer verwandelt Vampir in Stammkunden." : "Geheimer Orden der Knoblauchsoße gesichtet.",
+  () => S.b[8] ? "Döner-Rakete landet auf dem Mond. Erste Bude eröffnet am Kraterrand." : "Raumfahrtbehörde prüft Lieferdienst ins All.",
+  () => S.b[10] ? "Soßenportal leckt. Anwohner melden Kräutersoße im Grundwasser." : "Physiker: „Es gibt eine Dimension aus reiner Soße.“",
+  () => "Ernährungsberater empfehlen: Mindestens ein Salatblatt pro Döner.",
+  () => "Tipp: Goldene Döner erscheinen manchmal irgendwo auf dem Bildschirm. Schnell klicken!",
+  () => "Dönerspieß dreht sich seit 1972 ununterbrochen. Schwindelig ist nur der Koch.",
+  () => C.dps > 1e6 ? "Weltwirtschaft orientiert sich am Dönerindex. Tendenz: steigend." : "Kunde fragt nach Ketchup. Raum wird plötzlich sehr still.",
+  () => "Breaking: Ayran offiziell zum Nationalgetränk der Bude erklärt.",
+  () => "Studie: Wer Döner klickt, klickt glücklicher."
+];
+function nextNews(){ const n = $("#news"); n.textContent = NEWS[Math.floor(Math.random()*NEWS.length)](); n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; }
+$("#news").addEventListener("animationiteration", nextNews);
+
+/* Döner-Regen */
+const cv = $("#rain"), cx = cv.getContext("2d"); let drops = [];
+const rainImg = new Image();
+rainImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M9 28 C8 10 56 10 55 28Z" fill="#e8c88f"/><path d="M12 27 q5-9 10-3 q4-8 10-2 q5-8 10-2 q5-6 10 1" fill="#8a4719"/><path d="M11 27 q5-5 9 0 q5-5 9 0 q5-5 9 0 q5-5 9 0 q4-4 7 0" stroke="#6fb33a" stroke-width="4" fill="none"/><circle cx="24" cy="22" r="4" fill="#e0412a"/><circle cx="41" cy="22" r="4" fill="#e0412a"/><path d="M8 28 Q32 34 56 28 A24 22 0 0 1 8 28Z" fill="#dca35a"/><path d="M12 40 L52 40 L46 58 L18 58Z" fill="#f3f0ea"/></svg>`);
+function sizeCv(){ const r = cv.getBoundingClientRect(); cv.width = r.width*devicePixelRatio; cv.height = r.height*devicePixelRatio; }
+function rain(dt){
+  if(!S.opt.fx){ cx.clearRect(0,0,cv.width,cv.height); return; }
+  const rate = Math.min(Math.log10(C.dps+1)*0.9, 9);
+  if(Math.random() < rate*dt) drops.push({x:Math.random()*cv.width, y:-40, v:(80+Math.random()*80)*devicePixelRatio, r:Math.random()*Math.PI, s:(18+Math.random()*16)*devicePixelRatio, vr:Math.random()-.5});
+  cx.clearRect(0,0,cv.width,cv.height);
+  for(const d of drops){ d.y += d.v*dt; d.r += d.vr*dt*2; cx.save(); cx.translate(d.x,d.y); cx.rotate(d.r); cx.drawImage(rainImg,-d.s/2,-d.s/2,d.s,d.s); cx.restore(); }
+  drops = drops.filter(d=>d.y < cv.height+40);
+}
+
+/* Sound */
+let ac = null;
+function sfx(t){
+  if(!S.opt.sound) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
+    const p = {click:[260,140,.06,"triangle",.12], buy:[520,780,.12,"sine",.12], sell:[400,220,.12,"sine",.1], up:[660,1320,.2,"sine",.12], gold:[880,1760,.35,"triangle",.15], ach:[523,1046,.4,"sine",.1]}[t];
+    o.type = p[3]; o.frequency.setValueAtTime(p[0]*(t==="click"?(.9+Math.random()*.2):1), now); o.frequency.exponentialRampToValueAtTime(p[1], now+p[2]);
+    g.gain.setValueAtTime(p[4], now); g.gain.exponentialRampToValueAtTime(.001, now+p[2]+.05);
+    o.connect(g).connect(ac.destination); o.start(now); o.stop(now+p[2]+.06);
+    if(t==="click"){ // knuspriges Rauschen
+      const len = ac.sampleRate*.04, buf = ac.createBuffer(1,len,ac.sampleRate), dd = buf.getChannelData(0);
+      for(let i=0;i<len;i++) dd[i] = (Math.random()*2-1)*Math.pow(1-i/len,3);
+      const src = ac.createBufferSource(), ng = ac.createGain(), f = ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=1800;
+      src.buffer = buf; ng.gain.value = .08; src.connect(f).connect(ng).connect(ac.destination); src.start(now);
+    }
+  }catch(e){}
+}
+
+/* Modals */
+function openM(id){ hideTip(); const m = $("#"+id); m.classList.add("on");
+  if(id==="mStats") renderStats(); if(id==="mAch") renderAch(); if(id==="mPrest") renderPrest(); if(id==="mOpt") renderOpt(); }
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openM(b.dataset.open));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(e.target===m || e.target.closest("[data-close]")) m.classList.remove("on"); }));
+addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySelectorAll(".modal.on").forEach(m=>m.classList.remove("on")); });
+function renderStats(){
+  const rows = [
+    ["Döner im Lager", fmt(S.d)], ["Döner in diesem Imperium gegrillt", fmt(S.all)], ["Döner insgesamt (alle Imperien)", fmt(S.allTime)],
+    ["Döner pro Sekunde", fmt(C.dps,true)], ["Döner pro Klick", fmt(C.click,true)], ["Klicks", fmt(S.clicks)], ["Von Hand gegrillt", fmt(S.hand)],
+    ["Gebäude", fmt(totalB())], ["Upgrades", S.ups.length + " / " + UP.length], ["Erfolge", achCount() + " / " + ACH.length], ["Ayran-Level", Math.round(milk()*100) + " %"],
+    ["Goldene Döner geklickt", fmt(S.gold)], ["Goldene Gewürze", fmt(S.prestige) + " (+" + S.prestige + " % Produktion)"], ["Neugründungen", S.resets],
+    ["Spielzeit dieses Imperiums", fmtTime((Date.now()-S.runStart)/1000)], ["Gesamte Spielzeit", fmtTime((Date.now()-S.start)/1000)]
+  ];
+  $("#statsBox").innerHTML = rows.map(r=>`<div>${r[0]}</div><div>${r[1]}</div>`).join("");
+}
+function renderAch(){
+  $("#achInfo").textContent = `${achCount()} von ${ACH.length} Erfolgen freigeschaltet. Jeder Erfolg füllt dein Ayran um 4 %.`;
+  $("#achBox").innerHTML = ACH.map(a=>`<div class="ach ${S.achs.includes(a.id)?"":"lock"}" data-a="${a.id}">${svg48(a.ic)}</div>`).join("");
+}
+$("#achBox").addEventListener("pointerover", e=>{ const el = e.target.closest("[data-a]"); if(!el) return; const a = ACH.find(x=>x.id===el.dataset.a); const got = S.achs.includes(a.id);
+  showTip(`<div class="tag">${got?"Freigeschaltet":"Gesperrt"}</div><h4>${got?a.n:"???"}</h4><div>${a.d}</div>`, el); });
+$("#achBox").addEventListener("pointerout", hideTip);
+const prestTotal = () => Math.floor(Math.cbrt(S.allTime/1e12));
+function renderPrest(){
+  const gainP = Math.max(0, prestTotal() - S.prestige);
+  $("#prestBox").innerHTML = `<div>Goldene Gewürze jetzt</div><div>${fmt(S.prestige)}</div><div>Döner insgesamt gegrillt</div><div>${fmt(S.allTime)}</div>`;
+  $("#prestGain").textContent = "+" + fmt(gainP);
+  $("#doPrest").disabled = gainP < 1; $("#doPrest").style.opacity = gainP < 1 ? .45 : 1;
+  $("#doPrest").textContent = gainP < 1 ? "Noch nicht genug Döner gegrillt" : "Imperium neu gründen";
+}
+$("#doPrest").onclick = () => {
+  const gainP = prestTotal() - S.prestige; if(gainP < 1) return;
+  if(!confirm(`Wirklich neu gründen? Du bekommst ${fmt(gainP)} Goldene Gewürze und startest von vorne.`)) return;
+  const keep = {allTime:S.allTime, achs:S.achs, prestige:S.prestige+gainP, resets:S.resets+1, start:S.start, name:S.name, opt:S.opt, gold:S.gold, clicks:S.clicks, sold:S.sold};
+  S = Object.assign(fresh(), keep); C = calc(); save(true);
+  document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on")); renderAll(); toast("Neues Imperium!", `+${fmt(gainP)} Goldene Gewürze`, "spice");
+};
+function renderOpt(){ $("#optSound").classList.toggle("on",S.opt.sound); $("#optFx").classList.toggle("on",S.opt.fx); $("#optShort").classList.toggle("on",S.opt.short); }
+$("#optSound").onclick = () => { S.opt.sound = !S.opt.sound; renderOpt(); };
+$("#optFx").onclick = () => { S.opt.fx = !S.opt.fx; renderOpt(); };
+$("#optShort").onclick = () => { S.opt.short = !S.opt.short; renderOpt(); renderAll(); };
+$("#rename").onclick = () => { const n = prompt("Wie soll deine Dönerbude heißen?", S.name); if(n && n.trim()){ S.name = n.trim().slice(0,32); renderRows(); } };
+$("#save").onclick = () => save();
+$("#exp").onclick = () => { $("#saveTxt").value = btoa(unescape(encodeURIComponent(JSON.stringify(S)))); $("#saveTxt").select(); };
+$("#imp").onclick = () => { try{ const o = JSON.parse(decodeURIComponent(escape(atob($("#saveTxt").value.trim())))); S = Object.assign(fresh(), o); S.b = BUILD.map((_,i)=>S.b[i]||0); C = calc(); renderAll(); save(true); toast("Importiert","Spielstand geladen.","star"); }catch(e){ alert("Der Spielstand ist ungültig."); } };
+$("#wipe").onclick = () => { if(confirm("Wirklich ALLES löschen? Das kann nicht rückgängig gemacht werden.")){ localStorage.removeItem(KEY); S = fresh(); C = calc(); renderAll(); } };
+
+/* Segmente, Tabs */
+$("#modeSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; mode = b.dataset.m; [...$("#modeSeg").children].forEach(x=>x.classList.toggle("on",x===b)); renderStore(true); };
+$("#bulkSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; bulk = +b.dataset.b; [...$("#bulkSeg").children].forEach(x=>x.classList.toggle("on",x===b)); renderStore(true); };
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if(!b) return; [...$("#tabs").children].forEach(x=>x.classList.toggle("on",x===b));
+  ["colLeft","colStore","colMid"].forEach(id=>$("#"+id).classList.toggle("show", id===b.dataset.t)); hideTip(); setTimeout(sizeCv,0); };
+
+/* =============================== Start =============================== */
+function renderAll(){ C = calc(); refreshCounter(); renderStore(true); renderRows(); renderAyran(); renderBuffs(); }
+load();
+$("#big").innerHTML = doenerSVG();
+$("#gold").innerHTML = doenerSVG("gold");
+$("#spit").innerHTML = spitSVG();
+$("#big").addEventListener("pointerdown", e=>{ e.preventDefault(); clickDoener(e); });
+$("#gold").addEventListener("click", goldClick);
+addEventListener("resize", sizeCv); sizeCv();
+renderAll();
+// Offline-Verdienst (50 %, max. 24 Std.)
+{ const away = Math.min((Date.now()-S.last)/1000, 86400); C = calc();
+  if(away > 60 && C.raw > 0){ const v = C.raw*away*.5; gain(v); setTimeout(()=>toast("Willkommen zurück!", `Während du weg warst (${fmtTime(away)}), wurden ${fmt(v)} Döner gegrillt.`, "grandma"), 600); } }
+nextNews();
+
+let lastT = performance.now(), acc = 0, saveT = 0;
+function loop(t){
+  const dt = Math.min((t - lastT)/1000, 1); lastT = t;
+  gain(C.dps*dt); S.dpsNow = C.dps;
+  acc += dt; saveT += dt;
+  if(acc > .15){ acc = 0; refreshCounter(); renderStore(); renderBuffs(); goldTick(Date.now()); checkAch(); if(tipEl && document.body.contains(tipEl)) showTip(tipFor(tipEl), tipEl); }
+  if(saveT > 30){ saveT = 0; save(true); }
+  rain(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+addEventListener("beforeunload", ()=>save(true));
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) save(true); });
+</script>
+</body>
+</html>
