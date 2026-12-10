@@ -7,6 +7,12 @@
 <meta name="claude:search" content="Ein deutsches Idle- und Clicker-Spiel rund um Döner, ähnlich wie Cookie Clicker. Man klickt auf einen großen Döner, kauft Gebäude wie Döner-Omas, Kalbsfarmen und Soßenportale und schaltet Upgrades, Goldene Döner und Erfolge frei. Dunkle, warme Optik mit gezeichneter Dönergrafik und eigener Dönerbude.">
 <meta name="description" content="Döner Clicker – grill dir dein eigenes Dönerimperium. Klicken, Upgrades kaufen, Imperium aufbauen.">
 <meta name="theme-color" content="#1a120c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Döner Clicker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 30 Q32 38 56 30 A26 24 0 0 1 8 30Z' fill='%23d9a25c'/%3E%3Cpath d='M10 30 C10 10 54 10 54 30Z' fill='%237a3d18'/%3E%3Cpath d='M12 26 q6-5 12 0 q6-5 12 0 q6-5 12 0' stroke='%236fb33a' stroke-width='4' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,22 +29,24 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,s
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .app{display:grid;grid-template-rows:56px 1fr;height:100vh;height:100dvh}
 /* ---------- Top bar ---------- */
-.top{display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(#211913,#1a140f);border-bottom:1px solid var(--line);z-index:5}
+.top{display:flex;align-items:center;gap:14px;padding:0 18px;background:linear-gradient(var(--top1,#211913),var(--top2,#1a140f));border-bottom:1px solid var(--line);z-index:5}
 .logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:800;font-size:22px;letter-spacing:.2px}
 .logo .lt span{color:var(--accent)}
-.nav{display:flex;align-items:center;gap:2px}
+.nav{display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.navbtn{flex:none;white-space:nowrap}
 .logo svg{width:30px;height:30px}
 .ticker{flex:1;overflow:hidden;white-space:nowrap;color:var(--muted);font-size:13.5px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .ticker div{display:inline-block;padding-left:100%;animation:tick 28s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
-.navbtn{padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.15s}
+.navbtn{padding:8px 9px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.15s}
 .navbtn:hover{background:rgba(255,255,255,.06);color:var(--text)}
 .navbtn.hi{color:var(--gold)}
 /* ---------- Main layout ---------- */
 .main{display:grid;grid-template-columns:minmax(320px,30%) 1fr 360px;min-height:0}
 .col{min-height:0;position:relative}
 /* Left */
-.left{background:radial-gradient(120% 80% at 50% 40%,#3a2616 0%,#22170f 55%,#140e09 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--line)}
+.left{background:radial-gradient(120% 80% at 50% 40%,var(--l1,#3a2616) 0%,var(--l2,#22170f) 55%,var(--l3,#140e09) 100%);overflow:hidden;display:flex;flex-direction:column;align-items:center;border-right:1px solid var(--line)}
 #rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
 .rays{position:absolute;left:50%;top:56%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,rgba(255,190,110,.07) 0 10deg,transparent 10deg 20deg);border-radius:50%;mask-image:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 60s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -66,10 +74,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .buffs{position:relative;z-index:3;display:flex;gap:8px;margin:10px 0 18px;min-height:34px;flex-wrap:wrap;justify-content:center}
 .buff{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,211,107,.14);border:1px solid rgba(255,211,107,.4);color:var(--gold);font-size:13px;font-weight:600}
 /* Middle */
-.mid{overflow-y:auto;background:#17110d}
-.bude{position:relative;height:220px;overflow:hidden;background:linear-gradient(#2b1d13,#1a120c);border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;gap:40px;padding:0 24px}
+.mid{overflow-y:auto;background:var(--mid,#17110d)}
+.bude{position:relative;height:220px;overflow:hidden;background:linear-gradient(var(--bude1,#2b1d13),var(--bude2,#1a120c));border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:center;gap:40px;padding:0 24px}
 .bude .tiles{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(transparent,#000)}
-.sign{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:Fraunces,serif;font-weight:800;font-size:22px;padding:6px 22px;border-radius:10px;background:linear-gradient(#c8361d,#8f2210);box-shadow:0 0 30px rgba(232,84,47,.35),inset 0 1px 0 rgba(255,255,255,.25);white-space:nowrap;letter-spacing:.5px}
+.sign{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:Fraunces,serif;font-weight:800;font-size:22px;padding:6px 22px;border-radius:10px;background:linear-gradient(var(--sign1,#c8361d),var(--sign2,#8f2210));box-shadow:0 0 30px rgba(232,84,47,.35),inset 0 1px 0 rgba(255,255,255,.25);white-space:nowrap;letter-spacing:.5px}
 .sign small{font-family:Inter;font-weight:500;font-size:12px;opacity:.8;margin-left:8px}
 .spit{position:relative;width:150px;height:180px}
 .counterTop{position:absolute;left:0;right:0;bottom:0;height:26px;background:linear-gradient(#bfc4c8,#7c8287);box-shadow:0 -2px 0 rgba(255,255,255,.4) inset}
@@ -122,6 +130,76 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #gold{position:fixed;z-index:30;width:96px;height:96px;cursor:pointer;display:none;filter:drop-shadow(0 0 18px rgba(255,211,107,.9));animation:gIn .6s ease, gPulse 1.6s ease-in-out infinite .6s}
 @keyframes gIn{from{transform:scale(0) rotate(-40deg);opacity:0}}
 @keyframes gPulse{50%{transform:scale(1.1) rotate(6deg)}}
+/* Döner-Regen */
+.rg{position:fixed;top:-80px;z-index:29;width:var(--s,44px);height:var(--s,44px);cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 0 10px rgba(255,211,107,.9));animation:rgFall 4s linear forwards}
+.rg svg{width:100%;height:100%;pointer-events:none}
+@keyframes rgFall{to{transform:translateY(calc(100vh + 120px)) rotate(240deg)}}
+.rgf{position:fixed;z-index:31;pointer-events:none;font-weight:800;color:var(--gold);text-shadow:0 2px 8px #000;animation:fl .9s ease-out forwards;transform:translate(-50%,-50%)}
+.pnodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.pn{position:relative;text-align:left;padding:12px 13px;border-radius:13px;background:linear-gradient(#2c221a,#241b15);border:1.5px solid var(--line);display:block;width:100%}
+.pn>b{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:3px}
+.pn>b em{font-style:normal;color:var(--gold);white-space:nowrap}
+.pn span{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+.pn small{display:block;margin-top:6px;font-size:11.5px;color:var(--dim)}
+.pn.buy{border-color:rgba(255,211,107,.6)}
+.pn.buy:hover{background:linear-gradient(#3a2d20,#2c2117)}
+.pn.own{border-color:rgba(122,196,90,.55);background:linear-gradient(#26311f,#1e271a)}
+.pn.lock{opacity:.5}
+/* Looks, Gruppen, Diagramm */
+html[data-theme="bosporus"]{--bg:#0e141a;--bg2:#121b23;--panel:#16212b;--panel2:#1d2b38;--line:rgba(200,230,255,.09);--text:#eaf3f8;--muted:#a3b8c7;--dim:#667b8b;--accent:#4fc3d9;--accent2:#2a8fbf;--sign1:#1f8fb8;--sign2:#0f4f6e;--bude1:#1b2c3a;--bude2:#0f1820;--mid:#0f171e;--l1:#1c3a4c;--l2:#12222c;--l3:#0a1218;--top1:#16212b;--top2:#0f1820}
+html[data-theme="nacht"]{--bg:#09090b;--bg2:#101013;--panel:#17171b;--panel2:#202026;--line:rgba(255,255,255,.08);--text:#f1f1f3;--muted:#a9a9b3;--dim:#6c6c76;--accent:#ff5a4a;--accent2:#d12a2a;--sign1:#e03a2c;--sign2:#7a1212;--bude1:#1d1d22;--bude2:#0c0c0f;--mid:#0d0d10;--l1:#2a1a1a;--l2:#17120f;--l3:#09090b;--top1:#17171b;--top2:#0d0d10}
+html[data-theme="neon"]{--bg:#0f0a1a;--bg2:#150e24;--panel:#1b1230;--panel2:#251a40;--line:rgba(220,190,255,.1);--text:#f4ecff;--muted:#b8a6d6;--dim:#7a6a9a;--accent:#ff4de0;--accent2:#8a2be2;--sign1:#a23cf0;--sign2:#4a1796;--bude1:#2a1646;--bude2:#12091f;--mid:#120a1e;--l1:#3a1c63;--l2:#1c0f33;--l3:#0f0a1a;--top1:#1b1230;--top2:#120a1e}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+.chip:hover{border-color:var(--accent)}
+.chip.on{border-color:var(--accent);color:var(--text);background:rgba(242,163,58,.14)}
+.chip.add{border-style:dashed}
+.chip.lock{opacity:.5;cursor:not-allowed}
+.chip small{display:block;font-weight:500;font-size:11px;color:var(--dim)}
+.look{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 12px 8px 8px}
+.look svg{width:42px;height:42px;flex:none}
+.look .sw{width:34px;height:34px;border-radius:9px;flex:none;border:1px solid rgba(255,255,255,.2)}
+.code{font-family:ui-monospace,monospace;letter-spacing:2px;color:var(--gold);font-size:16px}
+.chartBox{position:relative;margin-top:10px}
+.chartBox svg{width:100%;height:auto;display:block;touch-action:none}
+.chartBox .tipc{position:absolute;pointer-events:none;background:rgba(20,15,11,.97);border:1px solid rgba(255,230,200,.16);border-radius:9px;padding:6px 9px;font-size:12px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
+.chartBox .tipc b{display:block;font-size:13px}
+.chartBox details{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.chartBox table{width:100%;border-collapse:collapse;margin-top:6px}
+.chartBox td,.chartBox th{padding:3px 6px;text-align:right;border-bottom:1px solid var(--line);font-weight:500}
+.chartBox th:first-child,.chartBox td:first-child{text-align:left}
+.shr{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.shr .bar{height:10px;border-radius:5px;background:#16100c;overflow:hidden}
+.shr .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--accent)}
+.shr .pc{text-align:right;font-weight:600}
+.shr .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+/* Aufgaben und Minispiele */
+.navbtn{position:relative}
+.dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px #1a140f;display:none}
+.dot.on{display:block}
+.qrow{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.qrow b{font-size:14px}
+.qrow small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.qbar{grid-column:1/-1;height:8px;border-radius:5px;background:#16100c;overflow:hidden}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#d9792a,#ffd36b);transition:width .3s}
+.qrow .btn{margin:0}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.gmcards{display:grid;gap:10px;margin-top:12px}
+.gmc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border-radius:13px;background:linear-gradient(#2c221a,#241b15);border:1px solid var(--line)}
+.gmc b{font-size:15px}.gmc span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.gmc .btn{margin:0;flex:none}
+.gmh{display:flex;justify-content:space-between;align-items:center;margin:10px 0;color:var(--muted);font-size:14px}
+.wrapbar{position:relative;height:46px;border-radius:12px;background:#16100c;border:1px solid var(--line);overflow:hidden;margin:14px 0}
+.wrapbar .zone{position:absolute;top:0;bottom:0;background:rgba(122,196,90,.35);border-left:2px solid #7ac45a;border-right:2px solid #7ac45a}
+.wrapbar .mark{position:absolute;top:4px;bottom:4px;width:8px;margin-left:-4px;border-radius:4px;background:#ffd36b;box-shadow:0 0 12px #ffd36b}
+.gbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;max-width:340px;margin-left:auto;margin-right:auto}
+.gbtns button{height:84px;border-radius:16px;font-weight:700;font-size:15px;color:#1a0e06;opacity:.55;transition:.1s;border:2px solid rgba(255,255,255,.15)}
+.gbtns button.lit{opacity:1;transform:scale(1.04);box-shadow:0 0 24px currentColor, inset 0 0 0 3px rgba(255,255,255,.6)}
+.spitarea{position:relative;height:250px;border-radius:14px;background:radial-gradient(#3a2a1c,#1a120c);border:1px solid var(--line);overflow:hidden;margin:12px 0;user-select:none}
+.spitarea svg.bg{position:absolute;left:50%;top:50%;height:90%;transform:translate(-50%,-50%);opacity:.9;pointer-events:none}
+.spot{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(#ffe08a,#e8892a 60%,rgba(232,137,42,0));box-shadow:0 0 18px #ffb347;cursor:pointer;animation:gIn .2s ease}
+.gres{text-align:center;padding:18px 0}
+.gres .prest{font-size:36px}
 /* Toasts */
 #toasts{position:fixed;right:380px;bottom:18px;z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .toast{display:flex;gap:12px;align-items:center;min-width:260px;max-width:340px;padding:12px 14px;border-radius:14px;background:rgba(30,22,16,.97);border:1px solid rgba(255,211,107,.35);box-shadow:0 14px 30px rgba(0,0,0,.5);animation:tIn .35s ease}
@@ -131,19 +209,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .toast.out{animation:tOut .4s ease forwards}
 @keyframes tIn{from{transform:translateY(20px);opacity:0}}
 @keyframes tOut{to{transform:translateX(40px);opacity:0}}
-/* Eigener Dialog statt confirm/prompt */
-function ask(title, text, {input=null, ok="OK", cancel=true, cancelText="Abbrechen", inputType="text"}={}){
-  return new Promise(res=>{
-    const m=$("#mAsk"), i=$("#askI"); $("#askT").textContent=title; $("#askP").textContent=text;
-    i.style.display = input===null ? "none" : "block"; i.type = inputType; i.maxLength = inputType==="password" ? 72 : 32; i.value = input||"";
-    $("#askOk").textContent=ok; $("#askNo").textContent=cancelText; $("#askNo").style.display = cancel ? "" : "none";
-    m.classList.add("on"); if(input!==null) setTimeout(()=>i.focus(),50);
-    const done = v => { m.classList.remove("on"); $("#askOk").onclick=$("#askNo").onclick=i.onkeydown=null; res(v); };
-    $("#askOk").onclick = () => done(input===null ? true : i.value);
-    $("#askNo").onclick = () => done(input===null ? false : null);
-    i.onkeydown = e => { if(e.key==="Enter") $("#askOk").click(); };
-  });
-}
 /* Modals */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(5,3,2,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
@@ -166,6 +231,7 @@ function ask(title, text, {input=null, ok="OK", cancel=true, cancelText="Abbrech
 .btn.danger{color:#ffb4a4;border-color:rgba(224,98,74,.4)}
 .opt{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px ui-monospace,monospace;resize:vertical}
+.rng{width:150px;accent-color:var(--accent)}
 .switch{width:46px;height:26px;border-radius:13px;background:#3a2e24;position:relative;transition:.2s}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cbb9a5;transition:.2s}
 .switch.on{background:var(--accent)}
@@ -222,6 +288,8 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
     <nav class="nav">
     <button class="navbtn" data-open="mStats">Statistik</button>
     <button class="navbtn" data-open="mAch">Erfolge</button>
+    <button class="navbtn" data-open="mDaily">Aufgaben<i class="dot" id="dDot"></i></button>
+    <button class="navbtn" data-open="mGames">Minispiele</button>
     <button class="navbtn" data-open="mLb">Rangliste</button>
     <button class="navbtn hi" data-open="mPrest" id="prestBtn">Imperium</button>
     <button class="navbtn" data-open="mOpt">Optionen</button>
@@ -282,7 +350,12 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
 <div id="toasts"></div>
 <div id="upd" role="status"><span>Neues Update verfügbar. Bitte starte die Seite neu.</span><span><button class="btn pri" id="updGo">Jetzt neu starten</button><button class="btn" id="updLater">Später</button></span></div>
 
-<div class="modal" id="mStats"><div class="box"><h3>Statistik <button data-close>×</button></h3><div class="stats" id="statsBox"></div></div></div>
+<div class="modal" id="mStats"><div class="box"><h3>Statistik <button data-close>×</button></h3><div class="stats" id="statsBox"></div>
+  <h3 style="font-size:20px;margin-top:24px">Verlauf</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p style="margin:0" id="chartCap"></p><div class="seg" id="chartSeg"><button data-m="d" class="on">Pro Sekunde</button><button data-m="a">Gesamt</button></div></div>
+  <div class="chartBox" id="chartBox"></div>
+  <h3 style="font-size:20px;margin-top:24px">Anteil der Gebäude an deiner Produktion</h3>
+  <div id="shareBox"></div></div></div>
 <div class="modal" id="mAch"><div class="box"><h3>Erfolge <button data-close>×</button></h3><p id="achInfo"></p><div class="achs" id="achBox"></div></div></div>
 <div class="modal" id="mPrest"><div class="box"><h3>Dönerimperium <button data-close>×</button></h3>
   <p>Verkaufe deine komplette Bude und gründe ein neues Imperium. Du verlierst alle Döner, Gebäude und Upgrades – behältst aber deine Erfolge und bekommst <b>Goldene Gewürze</b>. Jedes Goldene Gewürz erhöht deine Produktion dauerhaft um <b>1&nbsp;%</b>.</p>
@@ -290,6 +363,18 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
   <div class="stats" id="prestBox"></div>
   <div class="prest" id="prestGain">+0</div><p style="margin-top:0">Goldene Gewürze beim Neustart</p>
   <button class="btn pri" id="doPrest">Imperium neu gründen</button>
+  <h3 style="margin-top:26px;font-size:22px">Gewürz-Baum</h3>
+  <p id="pFree"></p>
+  <div class="pnodes" id="pTree"></div>
+</div></div>
+<div class="modal" id="mDaily"><div class="box"><h3>Tagesaufgaben <button data-close>×</button></h3>
+  <p id="dInfo"></p>
+  <button class="btn pri" id="dClaim">Tagesgeschenk abholen</button>
+  <div id="dQuests"></div>
+  <p style="font-size:12.5px;color:var(--dim)">Alles gibt es nur in Döner. Neue Aufgaben kommen jeden Tag um Mitternacht.</p>
+</div></div>
+<div class="modal" id="mGames"><div class="box"><h3>Minispiele <button data-close>×</button></h3>
+  <div id="gmBody"></div>
 </div></div>
 <div class="modal" id="mAuth"><div class="box" style="width:min(420px,100%)">
   <div class="authLogo"><svg viewBox="0 0 64 64" width="110" height="110"><use href="#mini"/></svg></div>
@@ -309,6 +394,7 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
 </div></div>
 <div class="modal" id="mLoad"><div class="box" style="width:min(320px,100%);text-align:center"><p style="font-size:16px;color:var(--text);margin:6px 0">Spielstand wird geladen…</p></div></div>
 <div class="modal" id="mLb"><div class="box"><h3>Rangliste <button data-close>×</button></h3>
+  <div class="chips" id="lbScope"></div><div id="lbGrp"></div>
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px">
     <div class="seg" id="lbSeg"><button data-s="all_time" class="on">Döner gesamt</button><button data-s="dps">Pro Sekunde</button><button data-s="prestige">Goldene Gewürze</button></div>
     <button class="btn" id="lbRef" style="margin:0">Aktualisieren</button></div>
@@ -325,9 +411,15 @@ textarea{width:100%;height:90px;margin-top:10px;background:#16100c;color:var(--t
   <div style="margin-top:14px;text-align:right"><button class="btn" id="askNo">Abbrechen</button><button class="btn pri" id="askOk">OK</button></div></div></div>
 <div class="modal" id="mOpt"><div class="box"><h3>Optionen <button data-close>×</button></h3>
   <div class="opt"><span>Name der Bude</span><button class="btn" id="rename">Umbenennen</button></div>
+  <div class="opt"><span>Musik</span><div class="switch on" id="optMusic"></div></div>
+  <div class="opt"><span>Lautstärke Musik</span><input type="range" class="rng" id="volMusic" min="0" max="100" aria-label="Lautstärke Musik"></div>
   <div class="opt"><span>Soundeffekte</span><div class="switch on" id="optSound"></div></div>
+  <div class="opt"><span>Lautstärke Effekte</span><input type="range" class="rng" id="volSfx" min="0" max="100" aria-label="Lautstärke Effekte"></div>
+  <div class="opt" id="optInstall" style="display:none"><span id="instTxt">App installieren</span><button class="btn pri" id="btnInstall" style="margin:0">Installieren</button></div>
   <div class="opt"><span>Döner-Regen und Partikel</span><div class="switch on" id="optFx"></div></div>
   <div class="opt"><span>Zahlen kurz anzeigen (Mio., Mrd.)</span><div class="switch" id="optShort"></div></div>
+  <div class="opt" style="display:block"><span>Döner-Aussehen</span><div class="chips" id="skinChips"></div></div>
+  <div class="opt" style="display:block"><span>Design der Bude</span><div class="chips" id="themeChips"></div></div>
   <div style="margin-top:16px">
     <button class="btn" id="save">Jetzt speichern</button>
     <button class="btn" id="exp">Spielstand exportieren</button>
@@ -445,6 +537,60 @@ function doenerSVG(variant){
   if(!gold) return wrap;
   return wrap.replace(/url\(#gBread\)/g,"url(#gGold)").replace(/url\(#gBreadIn\)/g,"#ffe9a0").replace(/url\(#gPaper\)/g,"url(#gGold)").replace(/url\(#gMeat2?\)/g,"#e0a11c").replace(/url\(#gLett\)/g,"#ffe27a").replace(/url\(#gTom\)/g,"#f6b928").replace(/#c8361d/g,"#a86c08").replace(/#9b2412/g,"#7a4a00");
 }
+
+function durumSVG(){
+  seed = 23; const P = v => v.toFixed(1); let fill = "", grill = "", swirl = "";
+  const gcol = ["#7fbf3f","#a6d95e","#5f9e2f","#c4ea86"], mcol = ["#7a3b17","#8f4a1f","#a65a27","#b9703a"];
+  for(let i=0;i<16;i++){ const x = 112+rnd()*96, y = 74+rnd()*26, l = 14+rnd()*18;
+    fill += `<path d="M${P(x)} ${P(y+14)} q${P(l/2)} ${P(-12-rnd()*12)} ${P(l)} ${P(rnd()*8-4)}" stroke="${gcol[i%4]}" stroke-width="${P(4+rnd()*3)}" stroke-linecap="round" fill="none"/>`; }
+  for(let i=0;i<34;i++){ const x = 114+rnd()*92, y = 82+rnd()*24, w = 9+rnd()*10;
+    fill += `<ellipse cx="${P(x)}" cy="${P(y)}" rx="${P(w/2)}" ry="${P(2.4+rnd()*2)}" fill="${mcol[i%4]}" transform="rotate(${P(rnd()*80-40)} ${P(x)} ${P(y)})"/>`; }
+  fill += `<circle cx="134" cy="88" r="9" fill="url(#gTom)"/><circle cx="188" cy="86" r="8" fill="url(#gTom)"/><ellipse cx="160" cy="80" rx="14" ry="6" fill="none" stroke="#a44a86" stroke-width="3"/>`;
+  fill += `<path d="M118 92 q14 -12 28 -2 t32 -4 t26 4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".92"/>`;
+  for(let i=0;i<7;i++){ const x = 98+i*5+rnd()*8, y = 120+i*14; grill += `<path d="M${P(x)} ${P(y)} l${P(22+rnd()*8)} -12" stroke="#a9622a" stroke-width="3.2" stroke-linecap="round" opacity=".5"/><path d="M${P(238-x+98)} ${P(y+6)} l${P(-18-rnd()*8)} -12" stroke="#a9622a" stroke-width="3.2" stroke-linecap="round" opacity=".45"/>`; }
+  swirl = `<path d="M100 150 C140 134 190 134 222 150" stroke="#d9a65a" stroke-width="2" fill="none" opacity=".6"/><path d="M98 176 C140 158 192 158 226 176" stroke="#d9a65a" stroke-width="2" fill="none" opacity=".5"/>`;
+  return `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="gDur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cf9a4e"/><stop offset=".35" stop-color="#f6dfae"/><stop offset=".7" stop-color="#ecc983"/><stop offset="1" stop-color="#b9843a"/></linearGradient>
+    <filter id="fBlur2"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <ellipse cx="160" cy="306" rx="86" ry="10" fill="#000" opacity=".45" filter="url(#fBlur2)"/>
+  <path d="M92 220 C82 156 96 114 112 100 L208 100 C224 114 238 156 228 220 Z" fill="url(#gDur)"/>
+  <ellipse cx="160" cy="100" rx="48" ry="15" fill="#f7e6c0" stroke="#dcb878" stroke-width="2"/>
+  <ellipse cx="160" cy="101" rx="40" ry="10.5" fill="#6a3214"/>
+  ${fill}
+  <path d="M112 100 Q160 126 208 100" stroke="#f4dba6" stroke-width="8" fill="none" stroke-linecap="round"/>
+  ${swirl}${grill}
+  <path d="M112 118 C108 150 106 180 108 214" stroke="#fff" stroke-width="5" fill="none" opacity=".25" stroke-linecap="round"/>
+  <path d="M96 204 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 l11 8 l11 -8 L227 204 L214 306 L106 306 Z" fill="url(#gPaper)"/>
+  <path d="M130 204 L128 306 M190 204 L192 306" stroke="#bdb6a9" stroke-width="1.4" opacity=".6"/>
+  <rect x="100" y="222" width="120" height="6" fill="#c8361d" opacity=".9"/><rect x="108" y="290" width="104" height="4" fill="#c8361d" opacity=".9"/>
+  <text x="160" y="268" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-size="20" fill="#9b2412" letter-spacing="2">DÜRÜM</text></svg>`;
+}
+function iskenderSVG(){
+  seed = 31; const P = v => v.toFixed(1); let bread = "", meat = "", herbs = "";
+  for(let i=0;i<9;i++){ const a = i/9*Math.PI*2 + .3, x = 160+Math.cos(a)*94, y = 196+Math.sin(a)*46;
+    bread += `<g transform="rotate(${P(rnd()*40-20)} ${P(x)} ${P(y)})"><rect x="${P(x-18)}" y="${P(y-11)}" width="36" height="24" rx="6" fill="#c98f45"/><rect x="${P(x-18)}" y="${P(y-13)}" width="36" height="21" rx="6" fill="#efc17a"/><path d="M${P(x-12)} ${P(y-6)} h20" stroke="#fbe0aa" stroke-width="3" stroke-linecap="round" opacity=".8"/></g>`; }
+  const shades = ["#7a3b17","#8f4a1f","#a65a27","#6a3112","#b9703a","#5a280c"];
+  for(let i=0;i<90;i++){ const x = 100+rnd()*120, y = 160+rnd()*48, w = 18+rnd()*20, h = 5+rnd()*4, a = -50+rnd()*100;
+    meat += `<g transform="rotate(${P(a)} ${P(x)} ${P(y)})"><path d="M${P(x-w/2)} ${P(y)} q${P(w*.25)} ${P(-h)} ${P(w*.5)} ${P(-h*.7)} q${P(w*.3)} 0 ${P(w*.5)} ${P(h*.5)} q${P(-w*.2)} ${P(h*.9)} ${P(-w*.5)} ${P(h*.6)} q${P(-w*.3)} 0 ${P(-w*.5)} ${P(-h*.4)}Z" fill="${shades[Math.floor(rnd()*6)]}"/><path d="M${P(x-w/2+2)} ${P(y-h*.35)} q${P(w*.4)} ${P(-h*.5)} ${P(w*.8)} ${P(-h*.1)}" stroke="#2e1204" stroke-width="1.2" fill="none" opacity=".5"/></g>`; }
+  for(let i=0;i<26;i++){ const x = 96+rnd()*130, y = 150+rnd()*66; herbs += `<ellipse cx="${P(x)}" cy="${P(y)}" rx="2.6" ry="1.4" fill="#4f9128" transform="rotate(${P(rnd()*180)} ${P(x)} ${P(y)})"/>`; }
+  return `<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"><defs>
+    <radialGradient id="gPlate" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#e9ebec"/><stop offset="1" stop-color="#b9bec2"/></radialGradient>
+    <radialGradient id="gYog" cx="40%" cy="35%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6dfcf"/></radialGradient>
+    <filter id="fBlur3"><feGaussianBlur stdDeviation="7"/></filter></defs>
+  <ellipse cx="160" cy="288" rx="132" ry="14" fill="#000" opacity=".5" filter="url(#fBlur3)"/>
+  <ellipse cx="160" cy="214" rx="146" ry="84" fill="#9fa5a9"/>
+  <ellipse cx="160" cy="206" rx="146" ry="84" fill="url(#gPlate)"/>
+  <ellipse cx="160" cy="206" rx="118" ry="62" fill="#f6f6f4" stroke="#dcdedf" stroke-width="2"/>
+  ${bread}${meat}
+  <path d="M168 164 C208 146 252 172 238 200 C226 224 184 218 168 202 C158 188 156 172 168 164Z" fill="#d9381e" opacity=".9"/>
+  <path d="M180 168 C204 160 228 172 226 182" stroke="#ff9d80" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M96 196 q22 -16 42 0 t42 0 t42 0" stroke="#ffc83d" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="98" cy="176" rx="32" ry="17" fill="url(#gYog)"/><path d="M80 176 q18 -10 36 0" stroke="#d6cdb8" stroke-width="2.4" fill="none"/><ellipse cx="90" cy="170" rx="9" ry="3.6" fill="#fff" opacity=".8"/>
+  <path d="M206 146 q26 -16 46 4 q-22 10 -46 -4Z" fill="#5f9e2f"/><path d="M252 150 l8 -6" stroke="#3f7a1f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="130" cy="232" r="14" fill="url(#gTom)"/><path d="M118 230 q12 -9 24 0" stroke="#ff9d80" stroke-width="2" fill="none" opacity=".7"/>
+  ${herbs}</svg>`;
+}
+function skinSVG(id){ return id === "durum" ? durumSVG() : id === "iskender" ? iskenderSVG() : id === "gold" ? doenerSVG("gold") : doenerSVG(); }
 
 function spitSVG(){
   return `<svg viewBox="0 0 150 180" width="150" height="180">
@@ -593,16 +739,16 @@ addA("sell","Ausverkauf","Verkaufe ein Gebäude.","bank",()=>S.sold>=1);
    Hier die Projekt-URL und den öffentlichen (anon/publishable) Key eintragen. Der Key darf öffentlich sein. */
 const SB_URL = "";
 const SB_KEY = "";
-const APP_VERSION = "20261210-1005";
+const APP_VERSION = "20261210-1032";
 const GUEST_KEY = "doenerClicker_v1";
 let KEY = GUEST_KEY;
-const fresh = () => ({d:0, all:0, allTime:0, hand:0, clicks:0, gold:0, sold:0, b:BUILD.map(()=>0), ups:[], achs:[], prestige:0, resets:0, start:Date.now(), runStart:Date.now(), last:Date.now(), name:"Deine Dönerbude", buffs:[], opt:{sound:true, fx:true, short:false}});
+const fresh = () => ({d:0, all:0, allTime:0, hand:0, clicks:0, gold:0, sold:0, b:BUILD.map(()=>0), ups:[], achs:[], prestige:0, resets:0, start:Date.now(), runStart:Date.now(), last:Date.now(), name:"Deine Dönerbude", buffs:[], spent:0, pup:[], daily:null, buys:0, mg:{}, mgPlays:0, skin:"klassik", theme:"klassik", looks:[], hist:[], opt:{sound:true, fx:true, short:false, music:true, vm:.4, vs:.8}});
 let S = fresh();
 let mode = "buy", bulk = 1;
 function normalize(o){
   const n = Object.assign(fresh(), o || {});
-  n.b = BUILD.map((_,i)=>(n.b&&n.b[i])||0); n.opt = Object.assign({sound:true,fx:true,short:false}, n.opt||{});
-  n.buffs = (n.buffs||[]).filter(b=>b.end>Date.now());
+  n.b = BUILD.map((_,i)=>(n.b&&n.b[i])||0); n.opt = Object.assign({sound:true,fx:true,short:false,music:true,vm:.4,vs:.8}, n.opt||{});
+  n.buffs = (n.buffs||[]).filter(b=>b.end>Date.now()); n.pup = Array.isArray(n.pup) ? n.pup : []; n.spent = +n.spent || 0; n.mg = (n.mg && typeof n.mg==='object') ? n.mg : {}; n.hist = Array.isArray(n.hist) ? n.hist : []; n.looks = Array.isArray(n.looks) ? n.looks : [];
   return n;
 }
 function readSave(key){ try{ const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
@@ -620,6 +766,23 @@ const totalB = () => S.b.reduce((a,c)=>a+c,0);
 const achCount = () => S.achs.length;
 const milk = () => achCount()*0.04;
 
+/* =============================== Gewürz-Baum =============================== */
+const PTREE = [
+  {id:"p_start", n:"Familienrezept", cost:1, req:[], d:"Jedes neue Imperium startet mit <b>7.777 Döner</b> im Lager."},
+  {id:"p_click", n:"Starke Hand", cost:3, req:["p_start"], d:"Klicks bringen <b>25&nbsp;%</b> mehr."},
+  {id:"p_gold1", n:"Goldener Spieß", cost:2, req:["p_start"], d:"Goldene Döner erscheinen <b>25&nbsp;%</b> öfter."},
+  {id:"p_cheap", n:"Großeinkauf", cost:5, req:["p_start"], d:"Alle Gebäude kosten <b>5&nbsp;%</b> weniger."},
+  {id:"p_gold2", n:"Glanzpolitur", cost:4, req:["p_gold1"], d:"Goldene Döner bleiben <b>50&nbsp;%</b> länger und ihre Effekte halten <b>25&nbsp;%</b> länger."},
+  {id:"p_prod", n:"Gewürzmischung", cost:8, req:["p_cheap"], d:"Die gesamte Produktion steigt um <b>10&nbsp;%</b>."},
+  {id:"p_off", n:"Nachtschicht", cost:6, req:["p_click"], d:"Während du weg bist, arbeitet deine Bude mit <b>80&nbsp;%</b> statt 50&nbsp;% (bis zu 48 Stunden)."},
+  {id:"p_fire", n:"Feuer und Flamme", cost:10, req:["p_gold2"], d:"Der Dönerrausch wirkt <b>×10</b> statt ×7."},
+  {id:"p_spice", n:"Dauer-Gewürz", cost:20, req:["p_prod"], d:"Jedes Goldene Gewürz bringt <b>+1,5&nbsp;%</b> statt +1&nbsp;% Produktion."},
+  {id:"p_rain", n:"Regenmacher", cost:15, req:["p_fire"], d:"Der Döner-Regen erscheint <b>doppelt</b> so oft und bringt <b>50&nbsp;%</b> mehr."}
+];
+const PMAP = Object.fromEntries(PTREE.map(x=>[x.id, x]));
+const hasP = id => S.pup.includes(id);
+const spiceFree = () => S.prestige - S.spent;
+
 /* =============================== Berechnung =============================== */
 function calc(){
   let curMul = 1, flat = 0, flatMul = 1, clickPct = 0, pct = 0, kit = 1, gfreq = 1, gdur = 1, gstay = 1;
@@ -634,9 +797,11 @@ function calc(){
   }
   const nonCur = totalB() - S.b[0];
   const flatAdd = flat*flatMul*nonCur;
-  const global = (1 + pct/100) * (1 + S.prestige*0.01) * kit;
+  if(hasP("p_gold1")) gfreq *= 1.25; if(hasP("p_gold2")){ gstay *= 1.5; gdur *= 1.25; }
+  const fr = hasP("p_fire") ? 10 : 7;
+  const global = (1 + pct/100) * (1 + S.prestige*(hasP("p_spice") ? 0.015 : 0.01)) * kit * (hasP("p_prod") ? 1.1 : 1);
   let buffMul = 1, clickBuff = 1;
-  for(const b of S.buffs){ if(b.t==="frenzy") buffMul *= 7; if(b.t==="click") clickBuff *= 777; }
+  for(const b of S.buffs){ if(b.t==="frenzy") buffMul *= fr; if(b.t==="click") clickBuff *= 777; }
   const per = BUILD.map((b,i)=>{
     if(i===0) return (b.dps*curMul + flatAdd) * global;
     let m = bm[i]; if(syn[i]) m *= 1 + 0.01*S.b[1]/(i-1);
@@ -644,11 +809,12 @@ function calc(){
   });
   const raw = per.reduce((a,p,i)=>a+p*S.b[i],0);
   const dps = raw * buffMul;
-  const click = ((1*curMul + flatAdd) * global + clickPct*dps) * clickBuff * (S.buffs.some(b=>b.t==="frenzy")?7:1);
-  return {per, dps, raw, click, gfreq, gdur, gstay, global};
+  const click = ((1*curMul + flatAdd) * global + clickPct*dps) * clickBuff * (S.buffs.some(b=>b.t==="frenzy")?fr:1) * (hasP("p_click") ? 1.25 : 1);
+  return {per, dps, raw, click, gfreq, gdur, gstay, global, fr};
 }
 let C = calc();
-const costOf = (i, n=1) => { const b = BUILD[i], o = S.b[i]; return Math.ceil(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15); };
+const priceMul = () => (hasP("p_cheap") ? .95 : 1) * (S.buffs.some(b=>b.t==="sale") ? .5 : 1);
+const costOf = (i, n=1) => { const b = BUILD[i], o = S.b[i]; return Math.ceil(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15*priceMul()); };
 const sellOf = (i, n=1) => { n = Math.min(n, S.b[i]); if(!n) return 0; const b = BUILD[i], o = S.b[i]-n; return Math.floor(b.base*Math.pow(1.15,o)*(Math.pow(1.15,n)-1)/.15*.25); };
 
 /* =============================== Aktionen =============================== */
@@ -671,7 +837,7 @@ function clickDoener(e){
 }
 function buyB(i){
   if(mode==="sell"){ const n = Math.min(bulk, S.b[i]); if(!n) return; const g = sellOf(i,n); S.b[i]-=n; S.d+=g; S.sold+=n; sfx("sell"); }
-  else { const c = costOf(i,bulk); if(S.d < c) return; S.d -= c; S.b[i] += bulk; sfx("buy"); }
+  else { const c = costOf(i,bulk); if(S.d < c) return; S.d -= c; S.b[i] += bulk; S.buys = (S.buys||0) + bulk; sfx("buy", i); }
   C = calc(); renderStore(true); renderRows(); refreshCounter();
 }
 function buyU(id){
@@ -694,17 +860,38 @@ function goldTick(now){
 }
 function goldClick(){
   const g = $("#gold"); g.style.display = "none"; S.gold++; sfx("gold");
-  const r = Math.random(), dur = C.gdur;
-  if(r < .1 && C.dps > 0){ addBuff("click", 13*dur); toast("Klickwahn!","Klicks sind 13 Sekunden lang 777-mal so stark.","glove"); }
-  else if(r < .55 && C.dps > 0){ addBuff("frenzy", 77*dur); toast("Dönerrausch!","Produktion 77 Sekunden lang ×7.","star"); }
+  const r = Math.random()*100, dur = C.gdur, owned = BUILD.map((_,i)=>i).filter(i=>S.b[i]>0);
+  if(C.dps <= 0 || !owned.length){ const v = Math.min(S.d*.15, C.raw*900) + 13; gain(v); toast("Glückstreffer!",`+${fmt(v)} Döner`,"spice"); }
+  else if(r < 8){ addBuff("click", 13*dur); toast("Klickwahn!","Klicks sind 13 Sekunden lang 777-mal so stark.","glove"); }
+  else if(r < 33){ addBuff("frenzy", 77*dur); toast("Dönerrausch!",`Produktion 77 Sekunden lang ×${C.fr}.`,"star"); }
+  else if(r < 40){ const i = owned[owned.length-1]; S.b[i]++; toast("Geschenk vom Großhändler!", `+1 ${BUILD[i].n} gratis.`, BUILD[i].k); renderStore(true); renderRows(); }
+  else if(r < 53){ addBuff("sale", 30*dur); toast("Preisnachlass!","30 Sekunden lang kosten alle Gebäude die Hälfte.","star"); renderStore(true); }
+  else if(r < (hasP("p_rain") ? 70 : 65)){ dönerRegen(); toast("Döner-Regen!","Fang so viele goldene Döner wie möglich.","spice"); }
   else { const v = Math.min(S.d*.15, C.raw*900) + 13; gain(v); toast("Glückstreffer!",`+${fmt(v)} Döner`,"spice"); }
   C = calc(); refreshCounter();
+}
+/* Döner-Regen: kleine goldene Döner fallen vom Himmel, jeder Klick bringt Döner */
+function dönerRegen(){
+  const n = 28, boost = hasP("p_rain") ? 1.5 : 1, host = document.body;
+  for(let i=0;i<n;i++){
+    const el = document.createElement("div"); el.className = "rg"; el.innerHTML = miniDoener(45);
+    el.style.left = (4 + Math.random()*88) + "vw"; el.style.animationDelay = (Math.random()*5) + "s"; el.style.animationDuration = (3.4 + Math.random()*1.8) + "s";
+    el.style.setProperty("--s", (34 + Math.random()*26) + "px");
+    el.addEventListener("animationend", () => el.remove());
+    el.addEventListener("pointerdown", e => {
+      e.preventDefault(); e.stopPropagation();
+      const v = (C.raw*5 + Math.min(S.d*.002, C.raw*60) + 3) * boost; gain(v); sfx("pop");
+      const f = document.createElement("div"); f.className = "rgf"; f.textContent = "+" + fmtS(v); f.style.left = e.clientX+"px"; f.style.top = e.clientY+"px";
+      host.appendChild(f); setTimeout(()=>f.remove(), 900); el.remove(); refreshCounter();
+    });
+    host.appendChild(el);
+  }
 }
 function addBuff(t, s){ S.buffs = S.buffs.filter(b=>b.t!==t); S.buffs.push({t, end:Date.now()+s*1000, dur:s}); C = calc(); }
 function renderBuffs(){
   const now = Date.now(); const before = S.buffs.length;
   S.buffs = S.buffs.filter(b=>b.end>now); if(S.buffs.length !== before) C = calc();
-  $("#buffs").innerHTML = S.buffs.map(b=>`<div class="buff">${b.t==="frenzy"?"🔥 Dönerrausch ×7":"👆 Klickwahn ×777"} · ${Math.ceil((b.end-now)/1000)} s</div>`).join("");
+  $("#buffs").innerHTML = S.buffs.map(b=>`<div class="buff">${b.t==="frenzy"?"🔥 Dönerrausch ×"+C.fr:b.t==="sale"?"🏷️ Preisnachlass −50 %":"👆 Klickwahn ×777"} · ${Math.ceil((b.end-now)/1000)} s</div>`).join("");
 }
 
 /* =============================== Darstellung =============================== */
@@ -717,7 +904,7 @@ let storeSig = "";
 function renderStore(force){
   // Upgrades
   const avail = UP.filter(u=>!has(u.id) && u.unlock()).sort((a,b)=>a.cost-b.cost);
-  const sig = avail.map(u=>u.id+(S.d>=u.cost?1:0)).join() + "|" + BUILD.map((b,i)=>S.b[i]+":"+(mode==="buy"?(S.d>=costOf(i,bulk)?1:0):1)).join() + mode + bulk + S.opt.short;
+  const sig = avail.map(u=>u.id+(S.d>=u.cost?1:0)).join() + "|" + BUILD.map((b,i)=>S.b[i]+":"+(mode==="buy"?(S.d>=costOf(i,bulk)?1:0):1)).join() + mode + bulk + S.opt.short + priceMul();
   if(!force && sig === storeSig) return; storeSig = sig;
   $("#ups").innerHTML = avail.length ? avail.map(u=>`<button class="up ${S.d>=u.cost?"":"no"}" style="--ring:${u.ring}" data-u="${u.id}">${u.icon()}</button>`).join("")
     : `<div style="grid-column:1/-1;color:var(--dim);font-size:13px;padding:6px 4px">Noch keine Upgrades verfügbar – kauf Gebäude oder grill mehr Döner.</div>`;
@@ -763,7 +950,7 @@ function tipFor(el){
   if(el.dataset.b!==undefined){ const i = +el.dataset.b, b = BUILD[i];
     const unlocked = !el.classList.contains("hidden");
     if(!unlocked) return `<h4>???</h4><div>Grill mehr Döner, um dieses Gebäude freizuschalten.</div>`;
-    const each = C.per[i] * (S.buffs.some(x=>x.t==="frenzy")?7:1), tot = each*S.b[i];
+    const each = C.per[i] * (S.buffs.some(x=>x.t==="frenzy")?C.fr:1), tot = each*S.b[i];
     return `<div class="tag">Gebäude · ${S.b[i]} im Besitz</div><h4>${b.n}<em>${fmt(mode==="buy"?costOf(i,bulk):sellOf(i,bulk))}</em></h4><div>${b.d}</div>
       <div class="st">Jedes Gebäude produziert <b>${fmt(each,true)}</b> Döner/s.${S.b[i]?`<br>Alle zusammen: <b>${fmt(tot,true)}</b> Döner/s (${C.dps?((tot/C.dps*100).toLocaleString("de-DE",{maximumFractionDigits:1})):0}&nbsp;%).`:""}</div>`; }
   return "";
@@ -832,32 +1019,98 @@ function rain(dt){
   drops = drops.filter(d=>d.y < cv.height+40);
 }
 
-/* Sound */
-let ac = null;
-function sfx(t){
+/* Sound: Effekte und generative Musik (alles per WebAudio, keine Dateien) */
+let ac = null, masterG = null, sfxG = null, musG = null, fxIn = null, musTimer = 0, musOn = false, musNotes = 0;
+function audio(){
+  if(ac) return ac;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  masterG = ac.createGain(); masterG.gain.value = .9; masterG.connect(ac.destination);
+  sfxG = ac.createGain(); sfxG.gain.value = S.opt.vs; sfxG.connect(masterG);
+  musG = ac.createGain(); musG.gain.value = S.opt.vm * .5; musG.connect(masterG);
+  // Echo für die Musik
+  fxIn = ac.createGain(); const dl = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
+  dl.delayTime.value = .3125; fb.gain.value = .33; lp.type = "lowpass"; lp.frequency.value = 2200;
+  fxIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(musG);
+  return ac;
+}
+function sfxBus(){ audio(); return sfxG; }
+const BUYF = [262,294,330,392,440,523,587,659,784,880,988,1047,1175,1319];
+function note(f, t0, dur, type, vol, dest, slide){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t0+dur);
+  g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0+dur+.04); o.connect(g).connect(dest); o.start(t0); o.stop(t0+dur+.06);
+}
+function noise(t0, dur, vol, freq, type, dest){
+  const len = Math.max(1, Math.floor(ac.sampleRate*dur)), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/len, 2.5);
+  const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; s.buffer = buf; g.gain.value = vol;
+  s.connect(f).connect(g).connect(dest); s.start(t0);
+}
+function sfx(t, k){
   if(!S.opt.sound) return;
   try{
-    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
-    const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime;
-    const p = {click:[260,140,.06,"triangle",.12], buy:[520,780,.12,"sine",.12], sell:[400,220,.12,"sine",.1], up:[660,1320,.2,"sine",.12], gold:[880,1760,.35,"triangle",.15], ach:[523,1046,.4,"sine",.1]}[t];
-    o.type = p[3]; o.frequency.setValueAtTime(p[0]*(t==="click"?(.9+Math.random()*.2):1), now); o.frequency.exponentialRampToValueAtTime(p[1], now+p[2]);
-    g.gain.setValueAtTime(p[4], now); g.gain.exponentialRampToValueAtTime(.001, now+p[2]+.05);
-    o.connect(g).connect(ac.destination); o.start(now); o.stop(now+p[2]+.06);
-    if(t==="click"){ // knuspriges Rauschen
-      const len = ac.sampleRate*.04, buf = ac.createBuffer(1,len,ac.sampleRate), dd = buf.getChannelData(0);
-      for(let i=0;i<len;i++) dd[i] = (Math.random()*2-1)*Math.pow(1-i/len,3);
-      const src = ac.createBufferSource(), ng = ac.createGain(), f = ac.createBiquadFilter(); f.type="highpass"; f.frequency.value=1800;
-      src.buffer = buf; ng.gain.value = .08; src.connect(f).connect(ng).connect(ac.destination); src.start(now);
-    }
+    audio(); if(ac.state === "suspended") ac.resume(); const n = ac.currentTime, out = sfxG;
+    if(t === "click"){ note(240*(.9+Math.random()*.2), n, .07, "triangle", .13, out, 130); noise(n, .05, .1, 1800, "highpass", out); noise(n+.012, .09, .05, 6500, "highpass", out); } // knusprig und Zischen
+    else if(t === "buy"){ const f = BUYF[Math.max(0, Math.min(13, k|0))] || 520; note(f, n, .14, "sine", .12, out); note(f*1.5, n+.06, .16, "sine", .08, out); noise(n, .04, .04, 3000, "highpass", out); }
+    else if(t === "sell"){ note(400, n, .13, "sine", .1, out, 220); }
+    else if(t === "up"){ note(660, n, .14, "sine", .11, out, 990); note(990, n+.09, .2, "sine", .09, out, 1320); }
+    else if(t === "gold"){ [880,1109,1319,1760].forEach((f,i)=>note(f, n+i*.07, .3, "triangle", .1, out)); noise(n, .5, .03, 7000, "highpass", out); }
+    else if(t === "ach"){ [523,659,784,1046].forEach((f,i)=>note(f, n+i*.1, .35, "sine", .09, out)); }
+    else if(t === "pop"){ note(700, n, .08, "triangle", .1, out, 1400); }
   }catch(e){}
 }
+/* Musik: orientalisch angehauchte Tonleiter (phrygisch-dominant auf D), Trommel, Bordun, zupfende Melodie */
+const MUS = {step:0, next:0, deg:3, bar:0};
+const SC = [293.66, 311.13, 369.99, 392, 440, 466.16, 523.25]; // D Es Fis G A B C
+const sc = (d) => { const o = Math.floor(d/7); return SC[((d%7)+7)%7] * Math.pow(2, o); };
+const BEAT = 60/96/2; // Achtel bei 96 bpm
+function musStep(t){
+  const s = MUS.step % 16, bar = Math.floor(MUS.step/16);
+  // Trommel (Maqsum): Dum Tek _ Tek Dum _ Tek _
+  const pat = ["D","T","","T","D","","T",""][s % 8];
+  if(pat === "D"){ note(150, t, .16, "sine", .5, musG, 55); noise(t, .03, .12, 400, "lowpass", musG); }
+  if(pat === "T"){ noise(t, .05, .16, 3200, "bandpass", musG); }
+  if(s % 8 === 7 && Math.random() < .5) noise(t+BEAT/2, .04, .08, 4200, "bandpass", musG);
+  // Bordun alle 2 Takte
+  if(s === 0 && bar % 2 === 0){
+    const root = (bar % 8 === 4) ? 220 : 146.83, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.value = root; f.type = "lowpass"; f.frequency.value = 420; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.16, t+.6); g.gain.linearRampToValueAtTime(.0001, t + BEAT*30);
+    o.connect(f).connect(g).connect(musG); o.start(t); o.stop(t + BEAT*30 + .1);
+  }
+  // Melodie (Oud-ähnliches Zupfen)
+  const play = [0,2,3,5,6,8,10,12,14].includes(s) ? .72 : .18;
+  if(Math.random() < play){
+    const end = (s >= 12), step = Math.random() < .5 ? (Math.random() < .5 ? 1 : -1) : (Math.random() < .5 ? 2 : -2);
+    MUS.deg += step; if(end && Math.random() < .5) MUS.deg += (3 - MUS.deg) > 0 ? 1 : -1; MUS.deg = Math.max(0, Math.min(10, MUS.deg));
+    const f = sc(MUS.deg + 7), o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter();
+    o.type = "sawtooth"; o2.type = "triangle"; o.frequency.value = f; o2.frequency.value = f*2.005; fl.type = "lowpass"; fl.frequency.setValueAtTime(2600, t); fl.frequency.exponentialRampToValueAtTime(500, t+.35);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.22, t+.006); g.gain.exponentialRampToValueAtTime(.001, t+.55);
+    o.connect(fl); o2.connect(fl); fl.connect(g); g.connect(musG); g.connect(fxIn); o.start(t); o2.start(t); o.stop(t+.6); o2.stop(t+.6); musNotes++;
+  }
+  MUS.step++;
+}
+function musTick(){
+  if(!musOn || !ac) return;
+  if(MUS.next < ac.currentTime - .2) MUS.next = ac.currentTime + .05;
+  while(MUS.next < ac.currentTime + .4){ musStep(MUS.next); MUS.next += BEAT; }
+}
+function startMusic(){
+  if(!S.opt.music || musOn || !audioOK) return; try{ audio(); ac.resume(); }catch(e){ return; }
+  musOn = true; MUS.next = ac.currentTime + .1; musTimer = setInterval(musTick, 100);
+}
+function stopMusic(){ musOn = false; clearInterval(musTimer); }
+function musicVol(){ if(musG) musG.gain.value = S.opt.vm * .5; if(sfxG) sfxG.gain.value = S.opt.vs; }
+let audioOK = false;
+const unlockAudio = () => { removeEventListener("pointerdown", unlockAudio); removeEventListener("keydown", unlockAudio); audioOK = true; musSync(); };
+function musSync(){ if(!audioOK) return; if(musOn && !S.opt.music) stopMusic(); else if(!musOn && S.opt.music && !document.hidden) startMusic(); musicVol(); }
+addEventListener("pointerdown", unlockAudio); addEventListener("keydown", unlockAudio);
+document.addEventListener("visibilitychange", () => { if(!ac) return; if(document.hidden){ stopMusic(); ac.suspend(); } else { ac.resume(); if(S.opt.music && !hold) startMusic(); } });
 
 /* Eigener Dialog statt confirm/prompt */
-function ask(title, text, {input=null, ok="OK", cancel=true}={}){
+function ask(title, text, {input=null, ok="OK", cancel=true, cancelText="Abbrechen", inputType="text"}={}){
   return new Promise(res=>{
     const m=$("#mAsk"), i=$("#askI"); $("#askT").textContent=title; $("#askP").textContent=text;
-    i.style.display = input===null ? "none" : "block"; i.value = input||"";
-    $("#askOk").textContent=ok; $("#askNo").style.display = cancel ? "" : "none";
+    i.style.display = input===null ? "none" : "block"; i.type = inputType; i.maxLength = inputType==="password" ? 72 : 32; i.value = input||"";
+    $("#askOk").textContent=ok; $("#askNo").textContent=cancelText; $("#askNo").style.display = cancel ? "" : "none";
     m.classList.add("on"); if(input!==null) setTimeout(()=>i.focus(),50);
     const done = v => { m.classList.remove("on"); $("#askOk").onclick=$("#askNo").onclick=i.onkeydown=null; res(v); };
     $("#askOk").onclick = () => done(input===null ? true : i.value);
@@ -867,11 +1120,12 @@ function ask(title, text, {input=null, ok="OK", cancel=true}={}){
 }
 /* Modals */
 function openM(id){ hideTip(); const m = $("#"+id); m.classList.add("on");
-  if(id==="mStats") renderStats(); if(id==="mAch") renderAch(); if(id==="mPrest") renderPrest(); if(id==="mOpt") renderOpt(); if(id==="mLb") openLb(); if(id==="mAcc") renderAcc(); }
+  if(id==="mStats") renderStats(); if(id==="mAch") renderAch(); if(id==="mPrest") renderPrest(); if(id==="mOpt"){ renderOpt(); renderInstall(); } if(id==="mLb") openLb(); if(id==="mAcc") renderAcc(); if(id==="mDaily") renderDaily(); if(id==="mGames") renderGames(); }
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openM(b.dataset.open));
 document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{ if(m.id==="mAsk" || m.id==="mAuth" || m.id==="mLoad") return; if(e.target===m || e.target.closest("[data-close]")) m.classList.remove("on"); }));
 addEventListener("keydown", e=>{ if(e.key==="Escape") document.querySelectorAll(".modal.on:not(#mAsk):not(#mAuth):not(#mLoad)").forEach(m=>m.classList.remove("on")); });
 function renderStats(){
+  renderChart(); renderShare();
   const rows = [
     ["Döner im Lager", fmt(S.d)], ["Döner in diesem Imperium gegrillt", fmt(S.all)], ["Döner insgesamt (alle Imperien)", fmt(S.allTime)],
     ["Döner pro Sekunde", fmt(C.dps,true)], ["Döner pro Klick", fmt(C.click,true)], ["Klicks", fmt(S.clicks)], ["Von Hand gegrillt", fmt(S.hand)],
@@ -889,9 +1143,22 @@ $("#achBox").addEventListener("pointerover", e=>{ const el = e.target.closest("[
   showTip(`<div class="tag">${got?"Freigeschaltet":"Gesperrt"}</div><h4>${got?a.n:"???"}</h4><div>${a.d}</div>`, el); });
 $("#achBox").addEventListener("pointerout", hideTip);
 const prestTotal = () => Math.floor(Math.cbrt(S.allTime/1e12));
-function renderPrest(){
+function renderPtree(){
+  $("#pFree").innerHTML = `Du hast <b style="color:var(--gold)">${fmt(spiceFree())}</b> freie Goldene Gewürze. Gekaufte Verbesserungen bleiben bei jeder Neugründung erhalten. Die +1&nbsp;% Produktion pro Gewürz bekommst du weiterhin, auch wenn du sie ausgibst.`;
+  $("#pTree").innerHTML = PTREE.map(x=>{
+    const own = hasP(x.id), open = x.req.every(hasP), can = !own && open && spiceFree() >= x.cost;
+    const need = x.req.filter(r=>!hasP(r)).map(r=>PMAP[r].n).join(", ");
+    return `<button class="pn ${own?"own":can?"buy":open?"":"lock"}" data-p="${x.id}"><b>${x.n}<em>${own?"✔":x.cost+" ✦"}</em></b><span>${x.d}</span>${own?"":!open?`<small>Benötigt: ${need}</small>`:""}</button>`;
+  }).join("");
+}
+$("#pTree").onclick = e => {
+  const b = e.target.closest("[data-p]"); if(!b) return; const x = PMAP[b.dataset.p];
+  if(!x || hasP(x.id) || !x.req.every(hasP) || spiceFree() < x.cost) return;
+  S.spent += x.cost; S.pup.push(x.id); sfx("up"); C = calc(); renderPtree(); renderPrest(); refreshCounter(); toast("Gewürz-Baum", x.n + " erforscht.", "spice"); save(true);
+};
+function renderPrest(){ renderPtree();
   const gainP = Math.max(0, prestTotal() - S.prestige);
-  $("#prestBox").innerHTML = `<div>Goldene Gewürze jetzt</div><div>${fmt(S.prestige)}</div><div>Döner insgesamt gegrillt</div><div>${fmt(S.allTime)}</div>`;
+  $("#prestBox").innerHTML = `<div>Goldene Gewürze insgesamt</div><div>${fmt(S.prestige)}</div><div>Döner insgesamt gegrillt</div><div>${fmt(S.allTime)}</div>`;
   $("#prestGain").textContent = "+" + fmt(gainP);
   $("#doPrest").disabled = gainP < 1; $("#doPrest").style.opacity = gainP < 1 ? .45 : 1;
   $("#doPrest").textContent = gainP < 1 ? "Noch nicht genug Döner gegrillt" : "Imperium neu gründen";
@@ -899,12 +1166,16 @@ function renderPrest(){
 $("#doPrest").onclick = async () => {
   const gainP = prestTotal() - S.prestige; if(gainP < 1) return;
   if(!await ask("Imperium neu gründen?", `Du bekommst ${fmt(gainP)} Goldene Gewürze und startest mit einer leeren Bude von vorne.`, {ok:"Neu gründen"})) return;
-  const keep = {allTime:S.allTime, achs:S.achs, prestige:S.prestige+gainP, resets:S.resets+1, start:S.start, name:S.name, opt:S.opt, gold:S.gold, clicks:S.clicks, sold:S.sold};
-  S = Object.assign(fresh(), keep); C = calc(); save(true, true);
+  const keep = {allTime:S.allTime, achs:S.achs, spent:S.spent, pup:S.pup, daily:S.daily, buys:S.buys, mg:S.mg, mgPlays:S.mgPlays, skin:S.skin, theme:S.theme, looks:S.looks, hist:S.hist, prestige:S.prestige+gainP, resets:S.resets+1, start:S.start, name:S.name, opt:S.opt, gold:S.gold, clicks:S.clicks, sold:S.sold};
+  S = Object.assign(fresh(), keep); if(hasP("p_start")) S.d = 7777; C = calc(); save(true, true);
   document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on")); renderAll(); toast("Neues Imperium!", `+${fmt(gainP)} Goldene Gewürze`, "spice");
 };
-function renderOpt(){ $("#optSound").classList.toggle("on",S.opt.sound); $("#optFx").classList.toggle("on",S.opt.fx); $("#optShort").classList.toggle("on",S.opt.short); }
-$("#optSound").onclick = () => { S.opt.sound = !S.opt.sound; renderOpt(); };
+function renderOpt(){ renderLooks(); $("#optMusic").classList.toggle("on",S.opt.music); $("#volMusic").value = Math.round(S.opt.vm*100); $("#volSfx").value = Math.round(S.opt.vs*100); $("#optSound").classList.toggle("on",S.opt.sound); $("#optFx").classList.toggle("on",S.opt.fx); $("#optShort").classList.toggle("on",S.opt.short); }
+$("#optSound").onclick = () => { S.opt.sound = !S.opt.sound; renderOpt(); sfx("up"); };
+$("#optMusic").onclick = () => { S.opt.music = !S.opt.music; renderOpt(); if(S.opt.music) startMusic(); else stopMusic(); };
+$("#volMusic").oninput = e => { S.opt.vm = +e.target.value/100; musicVol(); if(S.opt.vm > 0 && S.opt.music && !musOn) startMusic(); };
+$("#volSfx").oninput = e => { S.opt.vs = +e.target.value/100; musicVol(); };
+$("#volSfx").onchange = () => sfx("buy", 4);
 $("#optFx").onclick = () => { S.opt.fx = !S.opt.fx; renderOpt(); };
 $("#optShort").onclick = () => { S.opt.short = !S.opt.short; renderOpt(); renderAll(); };
 $("#rename").onclick = async () => { const n = await ask("Bude umbenennen","Wie soll deine Dönerbude heißen?",{input:S.name, ok:"Speichern"}); if(n && n.trim()){ S.name = n.trim().slice(0,32); renderRows(); } };
@@ -930,6 +1201,8 @@ function errText(e){
   if(m.includes("at least") || m.includes("weak")) return "Das Passwort ist zu schwach oder zu kurz.";
   if(m.includes("valid email") || m.includes("invalid email") || m.includes("email address")) return "Diese E-Mail-Adresse wird nicht akzeptiert.";
   if(m.includes("rate limit") || m.includes("too many")) return "Zu viele Versuche. Warte kurz und probier es nochmal.";
+  if(e && e.code === "P0001" && e.message) return e.message;
+  if(m.includes("could not find the function")) return "Die Gruppen-Funktionen fehlen noch in der Datenbank. Der Betreiber muss supabase.sql erneut ausführen.";
   if(m.includes("schema cache") || m.includes("relation")) return "Die Datenbank ist noch nicht eingerichtet. Der Betreiber muss supabase.sql ausführen.";
   if(m.includes("fetch") || m.includes("network") || m.includes("load failed")) return "Der Server ist nicht erreichbar. Prüfe deine Verbindung.";
   return "Das hat nicht geklappt. Versuch es später nochmal.";
@@ -957,8 +1230,8 @@ async function ensureProfile(user){
 }
 const newest = (a, b) => !a ? b : !b ? a : ((a.last||0) >= (b.last||0) ? a : b);
 function offline(){
-  const away = Math.min((Date.now() - S.last)/1000, 86400); C = calc();
-  if(away > 60 && C.raw > 0){ const v = C.raw*away*.5; gain(v); setTimeout(()=>toast("Willkommen zurück!", `Während du weg warst (${fmtTime(away)}), wurden ${fmt(v)} Döner gegrillt.`, "grandma"), 600); }
+  C = calc(); const away = Math.min((Date.now() - S.last)/1000, hasP("p_off") ? 172800 : 86400);
+  if(away > 60 && C.raw > 0){ const v = C.raw*away*(hasP("p_off") ? .8 : .5); gain(v); setTimeout(()=>toast("Willkommen zurück!", `Während du weg warst (${fmtTime(away)}), wurden ${fmt(v)} Döner gegrillt.`, "grandma"), 600); }
   S.last = Date.now();
 }
 async function startAccount(user){
@@ -1089,7 +1362,7 @@ if(SB){
 let lbSort = "all_time";
 $("#lbSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; lbSort = b.dataset.s; [...$("#lbSeg").children].forEach(x => x.classList.toggle("on", x === b)); loadLb(); };
 $("#lbRef").onclick = () => openLb();
-async function openLb(){ if(USER) await cloudPush(true); loadLb(); }
+async function openLb(){ if(USER) await cloudPush(true); await loadGroups(); renderScope(); loadLb(); }
 const lbVal = (r, k) => k === "dps" ? fmt(r.dps, true) + " /s" : k === "prestige" ? fmt(r.prestige) : fmt(r.all_time);
 async function loadLb(){
   const body = $("#lbBody"), note = $("#lbNote");
@@ -1098,30 +1371,303 @@ async function loadLb(){
   body.innerHTML = `<div class="empty">Lade Rangliste…</div>`;
   try{
     const k = lbSort;
-    const r = await SB.from("leaderboard").select("user_id,username,all_time,dps,prestige").order(k, {ascending:false}).order("username", {ascending:true}).limit(50);
+    let r;
+    if(lbScope !== "global"){
+      r = await SB.rpc("group_board", {p_group:lbScope});
+      if(!r.error) r = {data:(r.data || []).slice().sort((a, b) => (b[k] - a[k]) || a.username.localeCompare(b.username)).slice(0, 50)};
+    }else r = await SB.from("leaderboard").select("user_id,username,all_time,dps,prestige").order(k, {ascending:false}).order("username", {ascending:true}).limit(50);
     if(r.error) throw r.error;
     const rows = r.data || []; let html = "", mine = false;
     rows.forEach((p, i) => {
       const me = USER && p.user_id === USER.id; if(me) mine = true;
       html += `<div class="lbr ${me ? "me" : ""}"><div class="rk ${i < 3 ? "r" + (i+1) : ""}">${i+1}</div><div class="nm">${escapeHtml(p.username)}${me ? " (du)" : ""}<small>${fmt(p.all_time)} Döner gesamt</small></div><div class="vl">${lbVal(p, k)}</div></div>`;
     });
-    if(USER && !mine){
+    if(USER && !mine && lbScope === "global"){
       const my = k === "all_time" ? S.allTime : k === "dps" ? C.raw : S.prestige;
       const c = await SB.from("leaderboard").select("user_id", {count:"exact", head:true}).gt(k, my);
       if(!c.error){ const rank = (c.count || 0) + 1; html += `<div class="sep">…</div><div class="lbr me"><div class="rk">${rank}</div><div class="nm">${escapeHtml(USERNAME)} (du)<small>${fmt(S.allTime)} Döner gesamt</small></div><div class="vl">${lbVal({all_time:S.allTime, dps:C.raw, prestige:S.prestige}, k)}</div></div>`; }
     }
     body.innerHTML = html || `<div class="empty">Noch niemand in der Rangliste. Sei der Erste.</div>`;
-    note.textContent = USER ? "Die Rangliste zeigt die Top 50. Dein Stand wird beim Öffnen aktualisiert." : "Melde dich an, um mit deinem Namen in der Rangliste zu erscheinen. Gäste werden nicht gelistet.";
+    note.textContent = lbScope !== "global" ? "Gruppenrangliste: nur Mitglieder dieser Gruppe. Dein Stand wird beim Öffnen aktualisiert." : USER ? "Die Rangliste zeigt die Top 50. Dein Stand wird beim Öffnen aktualisiert." : "Melde dich an, um mit deinem Namen in der Rangliste zu erscheinen. Gäste werden nicht gelistet.";
   }catch(e){
     const miss = e && (e.code === "42P01" || e.code === "PGRST205" || /relation|schema cache/i.test(e.message || ""));
     body.innerHTML = `<div class="empty">${miss ? "Die Datenbank ist noch nicht eingerichtet (supabase.sql ausführen)." : "Die Rangliste konnte nicht geladen werden. " + errText(e)}</div>`;
   }
 }
 
+
+/* =============================== Tägliche Aufgaben =============================== */
+const dayStr = (d = new Date()) => d.toLocaleDateString("sv-SE");
+const yestStr = () => { const d = new Date(); d.setDate(d.getDate()-1); return dayStr(d); };
+function rng(seed){ let h = 1779033703 ^ seed.length; for(let i=0;i<seed.length;i++){ h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+const QT = {
+  clicks:{n:g=>`Klicke ${fmt(g)} Mal auf den Döner`, goal:r=>[200,400,800][Math.floor(r()*3)], val:b=>S.clicks-b.clicks},
+  earn:{n:g=>`Grille ${fmt(g)} Döner`, goal:r=>{ const raw = Math.max(C.raw, 1); return Math.max(2000, Math.round(raw*[300,600,1200][Math.floor(r()*3)])); }, val:b=>S.allTime-b.allTime},
+  gold:{n:g=>`Fang ${g} Goldene Döner`, goal:r=>[1,2,3][Math.floor(r()*3)], val:b=>S.gold-b.gold},
+  buy:{n:g=>`Kaufe ${g} Gebäude`, goal:r=>[10,20,30][Math.floor(r()*3)], val:b=>(S.buys||0)-b.buys},
+  games:{n:g=>`Spiele ${g} Minispiele`, goal:r=>[1,2,2][Math.floor(r()*3)], val:b=>(S.mgPlays||0)-b.mg}
+};
+function ensureDaily(){
+  const today = dayStr(); let D = S.daily;
+  if(D && D.date === today) return D;
+  const r = rng(today + "|" + (S.start||0)), keys = Object.keys(QT).filter(k => k !== "games" || S.b[1] > 0);
+  const q = []; while(q.length < 3 && keys.length){ const k = keys.splice(Math.floor(r()*keys.length), 1)[0]; q.push({t:k, goal:QT[k].goal(r), done:false}); }
+  S.daily = {date:today, streak:D ? D.streak||0 : 0, last:D ? D.last||"" : "", claimed:false, all:false,
+    base:{clicks:S.clicks, allTime:S.allTime, gold:S.gold, buys:S.buys||0, mg:S.mgPlays||0}, q};
+  return S.daily;
+}
+const questVal = (D, q) => Math.max(0, Math.min(q.goal, QT[q.t].val(D.base)));
+const questReward = () => Math.max(300, C.raw*400);
+const dailyReward = D => Math.max(500, C.raw*600) * (1 + Math.min(streakNow(D), 7)*.25);
+const streakNow = D => (D.last === dayStr() || D.last === yestStr()) ? D.streak : 0;
+function dailyPending(){ const D = ensureDaily(); return !D.claimed || D.q.some(q => !q.done && questVal(D,q) >= q.goal); }
+function updateDot(){ $("#dDot").classList.toggle("on", dailyPending()); }
+function renderDaily(){
+  const D = ensureDaily(), s = streakNow(D);
+  $("#dInfo").innerHTML = `Serie: <b>${s}</b> ${s===1?"Tag":"Tage"} in Folge${D.claimed ? "" : ` · heutiges Geschenk: <b>${fmt(dailyReward(D))} Döner</b> (je Tag in der Serie +25&nbsp;%, bis zu 7 Tage)`}`;
+  $("#dClaim").disabled = D.claimed; $("#dClaim").textContent = D.claimed ? "Heute schon abgeholt" : "Tagesgeschenk abholen";
+  $("#dQuests").innerHTML = D.q.map((q,i)=>{ const v = questVal(D,q), ready = v >= q.goal;
+    return `<div class="qrow"><div><b>${QT[q.t].n(q.goal)}</b><small>${q.done ? "Belohnung abgeholt" : "Belohnung: " + fmt(questReward()) + " Döner"}</small></div>
+      <button class="btn ${ready&&!q.done?"pri":""}" data-q="${i}" ${(!ready||q.done)?"disabled":""}>${q.done?"✔":ready?"Abholen":fmtS(v)+" / "+fmtS(q.goal)}</button>
+      <div class="qbar"><i style="width:${Math.round(v/q.goal*100)}%"></i></div></div>`; }).join("")
+    + (D.q.length && D.q.every(q=>q.done) ? `<p style="color:var(--good)">Alle Aufgaben erledigt. Dein Bonus: 77 Sekunden Dönerrausch!</p>` : "");
+  updateDot();
+}
+$("#dClaim").onclick = () => {
+  const D = ensureDaily(); if(D.claimed) return;
+  D.streak = (D.last === yestStr()) ? (D.streak||0) + 1 : 1; D.last = dayStr(); D.claimed = true;
+  const v = dailyReward(D); gain(v); sfx("gold"); toast("Tagesgeschenk!", `+${fmt(v)} Döner · Serie ${D.streak}`, "spice"); refreshCounter(); renderDaily(); save(true);
+};
+$("#dQuests").onclick = e => {
+  const b = e.target.closest("[data-q]"); if(!b) return; const D = ensureDaily(), q = D.q[+b.dataset.q];
+  if(!q || q.done || questVal(D,q) < q.goal) return;
+  q.done = true; const v = questReward(); gain(v); sfx("up"); toast("Aufgabe erledigt", `+${fmt(v)} Döner`, "star");
+  if(D.q.every(x=>x.done) && !D.all){ D.all = true; if(C.dps > 0){ addBuff("frenzy", 77*C.gdur); toast("Alle Aufgaben erledigt!", "Bonus: Dönerrausch.", "star"); } }
+  refreshCounter(); renderDaily(); save(true);
+};
+
+/* =============================== Minispiele =============================== */
+const MG = [
+  {id:"wrap",  n:"Dürüm wickeln",    b:1, d:"Stoppe die Wickelbewegung im grünen Bereich. Drei Runden, die Zone wird kleiner."},
+  {id:"sauce", n:"Soßen-Gedächtnis", b:3, d:"Merk dir die Reihenfolge der Soßen und tippe sie nach. Jede Runde wird länger."},
+  {id:"spit",  n:"Spieß drehen",     b:4, d:"10 Sekunden lang die gar gewordenen Stellen antippen, bevor sie wieder kalt werden."}
+];
+const MG_CD = 120000;
+const mgReward = q => Math.max(100, C.raw*45) * q;
+let gm = {alive:false, timers:[], raf:0, key:null};
+function stopGame(){ gm.alive = false; gm.timers.forEach(clearTimeout); gm.timers = []; cancelAnimationFrame(gm.raf); if(gm.key){ removeEventListener("keydown", gm.key); gm.key = null; } }
+const gmLater = (fn, ms) => { const t = setTimeout(() => { if(gm.alive && $("#mGames").classList.contains("on")) fn(); }, ms); gm.timers.push(t); };
+const gmOpen = () => gm.alive && $("#mGames").classList.contains("on");
+const cdLeft = id => Math.max(0, (S.mg[id]||0) - Date.now());
+const cdText = ms => { const s = Math.ceil(ms/1000); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+function renderGames(){
+  stopGame();
+  $("#gmBody").innerHTML = `<p>Kleine Pausen vom Klicken. Für jedes Spiel brauchst du ein bestimmtes Gebäude. Belohnung: Döner, je besser du bist, desto mehr. Danach ${MG_CD/60000} Minuten Pause.</p><div class="gmcards">` + MG.map(g=>{
+    const ok = S.b[g.b] > 0, cd = cdLeft(g.id);
+    return `<div class="gmc"><div><b>${g.n}</b><span>${g.d}</span>${ok?"":`<span style="color:var(--bad)">Benötigt: 1× ${BUILD[g.b].n}</span>`}</div>
+      <button class="btn pri" data-g="${g.id}" ${ok&&!cd?"":"disabled"}>${!ok?"Gesperrt":cd?`<span data-cd="${g.id}">${cdText(cd)}</span>`:"Spielen"}</button></div>`; }).join("") + `</div>`;
+}
+function tickGames(){
+  if(!$("#mGames").classList.contains("on") || gm.alive) return;
+  MG.forEach(g=>{ const el = document.querySelector(`[data-cd="${g.id}"]`); if(!el) return; const cd = cdLeft(g.id); if(!cd) renderGames(); else el.textContent = cdText(cd); });
+}
+$("#gmBody").onclick = e => {
+  const b = e.target.closest("[data-g]"); if(b && !b.disabled){ startGame(b.dataset.g); return; }
+  if(e.target.closest("[data-back]")) renderGames();
+};
+function setGame(title, html){ $("#gmBody").innerHTML = `<div class="gmh"><b style="color:var(--text);font-size:16px">${title}</b><button class="lnk" data-back>Abbrechen</button></div>` + html; }
+function startGame(id){
+  const g = MG.find(x=>x.id===id); if(!g || S.b[g.b] < 1 || cdLeft(id)) return;
+  stopGame(); gm = {alive:true, timers:[], raf:0, key:null};
+  ({wrap:playWrap, sauce:playSauce, spit:playSpit})[id](g);
+}
+function finishGame(g, q, label){
+  stopGame(); q = Math.max(.1, Math.min(1.4, q)); const v = mgReward(q);
+  gain(v); S.mg[g.id] = Date.now() + MG_CD; S.mgPlays = (S.mgPlays||0) + 1; sfx(q >= .8 ? "gold" : "up"); refreshCounter();
+  $("#gmBody").innerHTML = `<div class="gres"><p>${label}</p><div class="prest">+${fmt(v)}</div><p style="margin-top:0">Döner</p><button class="btn pri" data-back>Fertig</button></div>`;
+  save(true);
+}
+function playWrap(g){
+  const H = [.5,.4,.3]; let r = 0, qs = [], t0 = performance.now(), pos = .5;
+  setGame(g.n, `<div class="gmh"><span>Runde <b id="gR">1</b> von 3</span></div><div class="wrapbar"><div class="zone" id="gZ"></div><div class="mark" id="gM"></div></div><button class="btn pri" id="gHit" style="width:100%;justify-content:center;padding:16px">Wickeln! (Leertaste)</button>`);
+  const zone = () => { const w = .8*H[r]; $("#gZ").style.left = ((.5-w/2)*100)+"%"; $("#gZ").style.width = (w*100)+"%"; };
+  zone();
+  const frame = now => { if(!gmOpen()) return; pos = .5 + .5*Math.sin((now-t0)/1000*Math.PI*(1.7+r*.6)); $("#gM").style.left = (pos*100)+"%"; gm.raf = requestAnimationFrame(frame); };
+  gm.raf = requestAnimationFrame(frame);
+  const hit = () => { if(!gmOpen()) return; qs.push(Math.max(0, 1 - Math.abs(pos-.5)/H[r])); sfx("click"); r++;
+    if(r >= 3){ const avg = qs.reduce((a,c)=>a+c,0)/3; finishGame(g, avg*1.3, avg > .8 ? "Perfekt gewickelt!" : avg > .5 ? "Schön fest gewickelt." : "Ein bisschen schief, aber lecker."); }
+    else { $("#gR").textContent = r+1; zone(); } };
+  $("#gHit").onclick = hit;
+  gm.key = e => { if(e.code === "Space" && gmOpen()){ e.preventDefault(); if(!e.repeat) hit(); } }; addEventListener("keydown", gm.key);
+}
+function playSauce(g){
+  const SA = [["Knoblauch","#f4f1e8",392],["Scharf","#ff6b4a",330],["Kräuter","#7ac45a",294],["Joghurt","#ffd36b",440]];
+  let seq = [], done = 0, input = 0, len = 3, lock = true;
+  setGame(g.n, `<div class="gmh"><span id="gS">Merk dir die Reihenfolge…</span></div><div class="gbtns">${SA.map((s,i)=>`<button data-s="${i}" style="background:${s[1]};color:${s[1]}"><span style="color:#1a0e06">${s[0]}</span></button>`).join("")}</div>`);
+  const btn = i => document.querySelector(`.gbtns [data-s="${i}"]`);
+  const flash = (i, ms=380) => { const b = btn(i); if(!b) return; b.classList.add("lit"); tone(SA[i][2]); gmLater(()=>b.classList.remove("lit"), ms); };
+  const tone = f => { if(!S.opt.sound) return; try{ audio(); const o = ac.createOscillator(), gg = ac.createGain(), n = ac.currentTime; o.frequency.value = f; o.type = "triangle"; gg.gain.setValueAtTime(.12,n); gg.gain.exponentialRampToValueAtTime(.001,n+.35); o.connect(gg).connect(sfxBus()); o.start(n); o.stop(n+.36); }catch(e){} };
+  const show = () => { lock = true; input = 0; seq = []; for(let i=0;i<len;i++) seq.push(Math.floor(Math.random()*4)); gm.seq = seq; $("#gS").textContent = "Merk dir die Reihenfolge…";
+    seq.forEach((s,i)=>gmLater(()=>flash(s), 700 + i*620)); gmLater(()=>{ lock = false; $("#gS").textContent = "Du bist dran!"; }, 700 + seq.length*620); };
+  document.querySelector(".gbtns").onclick = e => { const b = e.target.closest("[data-s]"); if(!b || lock || !gmOpen()) return; const i = +b.dataset.s; flash(i, 220);
+    if(i !== seq[input]){ lock = true; finishGame(g, done/5, done ? `Du hast ${done} ${done===1?"Runde":"Runden"} geschafft.` : "Leider gleich vertan."); return; }
+    if(++input >= seq.length){ done++; lock = true;
+      if(len >= 8){ finishGame(g, done/5, "Unglaublich! Alle Runden geschafft."); return; }
+      len++; $("#gS").textContent = "Richtig!"; gmLater(show, 900); } };
+  show();
+}
+function playSpit(g){
+  let hits = 0, left = 10, spawned = 0;
+  setGame(g.n, `<div class="gmh"><span>Treffer: <b id="gH">0</b></span><span>Noch <b id="gT">10</b> s</span></div><div class="spitarea" id="gA"><div class="bg">${""}</div></div>`);
+  const area = $("#gA"); area.querySelector(".bg").outerHTML = spitSVG().replace("<svg", '<svg class="bg"');
+  const spawn = () => { if(left <= 0) return; spawned++; const s = document.createElement("div"); s.className = "spot";
+    s.style.left = (10 + Math.random()*80) + "%"; s.style.top = (12 + Math.random()*76) + "%";
+    s.onpointerdown = e => { e.preventDefault(); if(!s.parentNode) return; s.remove(); hits++; $("#gH").textContent = hits; sfx("pop"); };
+    area.appendChild(s); gmLater(()=>s.remove(), 1100); gmLater(spawn, 520 + Math.random()*260); };
+  spawn();
+  const tick = () => { left--; $("#gT").textContent = Math.max(0,left); if(left <= 0){ finishGame(g, hits/10, hits >= 10 ? "Rundum gar gedreht!" : `${hits} Stellen erwischt.`); } else gmLater(tick, 1000); };
+  gmLater(tick, 1000);
+}
+
+
+/* =============================== Looks (Skins und Themes) =============================== */
+const SKINS = [
+  {id:"klassik", n:"Klassik", need:"Von Anfang an", ok:()=>true},
+  {id:"durum", n:"Dürüm", need:"1.000 Klicks", ok:()=>S.clicks >= 1000},
+  {id:"iskender", n:"Iskender", need:"10 Millionen Döner insgesamt", ok:()=>S.allTime >= 1e7},
+  {id:"gold", n:"Gold", need:"10 Goldene Döner gefangen", ok:()=>S.gold >= 10}
+];
+const THEMES = [
+  {id:"klassik", n:"Klassik", need:"Von Anfang an", ok:()=>true, sw:"linear-gradient(135deg,#c8361d,#2b1d13)"},
+  {id:"bosporus", n:"Bosporus", need:"50 Gebäude besitzen", ok:()=>totalB() >= 50, sw:"linear-gradient(135deg,#4fc3d9,#16212b)"},
+  {id:"nacht", n:"Nachtimbiss", need:"1 Milliarde Döner insgesamt", ok:()=>S.allTime >= 1e9, sw:"linear-gradient(135deg,#ff5a4a,#09090b)"},
+  {id:"neon", n:"Neon", need:"Ein Imperium neu gegründet", ok:()=>S.resets >= 1, sw:"linear-gradient(135deg,#ff4de0,#1b1230)"}
+];
+let shownSkin = null;
+function applyLook(){
+  const sk = SKINS.find(x=>x.id===S.skin && x.ok()) ? S.skin : "klassik", th = THEMES.find(x=>x.id===S.theme && x.ok()) ? S.theme : "klassik";
+  document.documentElement.dataset.theme = th;
+  if(shownSkin !== sk){ shownSkin = sk; $("#big").innerHTML = skinSVG(sk); }
+}
+function checkLooks(){
+  for(const [kind, list] of [["Aussehen", SKINS], ["Design", THEMES]]) for(const x of list){
+    const key = (kind === "Design" ? "t_" : "s_") + x.id;
+    if(x.id !== "klassik" && x.ok() && !S.looks.includes(key)){ S.looks.push(key); toast("Neues " + kind + ": " + x.n, "Du findest es in den Optionen.", "star"); sfx("ach"); }
+  }
+}
+function renderLooks(){
+  $("#skinChips").innerHTML = SKINS.map(x=>{ const ok = x.ok();
+    return `<button class="chip look ${S.skin===x.id?"on":""} ${ok?"":"lock"}" data-skin="${x.id}" title="${ok?"":"Freischalten: "+x.need}">${ok?skinSVG(x.id):`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`}<span>${x.n}<small>${ok?"Freigeschaltet":x.need}</small></span></button>`; }).join("");
+  $("#themeChips").innerHTML = THEMES.map(x=>{ const ok = x.ok();
+    return `<button class="chip look ${S.theme===x.id?"on":""} ${ok?"":"lock"}" data-theme="${x.id}" title="${ok?"":"Freischalten: "+x.need}"><i class="sw" style="background:${x.sw}"></i><span>${x.n}<small>${ok?"Freigeschaltet":x.need}</small></span></button>`; }).join("");
+}
+$("#skinChips").onclick = e => { const b = e.target.closest("[data-skin]"); if(!b) return; const x = SKINS.find(s=>s.id===b.dataset.skin); if(!x || !x.ok()) return; S.skin = x.id; applyLook(); renderLooks(); sfx("up"); };
+$("#themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if(!b) return; const x = THEMES.find(s=>s.id===b.dataset.theme); if(!x || !x.ok()) return; S.theme = x.id; applyLook(); renderLooks(); sfx("up"); };
+
+/* =============================== Statistik: Verlauf =============================== */
+let chartMetric = "d", histT = 0;
+function histPush(){
+  S.hist.push({t:Date.now(), d:C.raw, a:S.allTime});
+  if(S.hist.length > 240){ const h = S.hist; S.hist = h.filter((_,i)=> i >= h.length-120 || i%2 === 0); }
+}
+$("#chartSeg").onclick = e => { const b = e.target.closest("button"); if(!b) return; chartMetric = b.dataset.m; [...$("#chartSeg").children].forEach(x=>x.classList.toggle("on", x===b)); renderChart(); };
+const agoText = ms => { const s = Math.round(ms/1000); return s < 90 ? s + " Sek." : s < 5400 ? Math.round(s/60) + " Min." : (s/3600).toLocaleString("de-DE",{maximumFractionDigits:1}) + " Std."; };
+function renderChart(){
+  const box = $("#chartBox"), k = chartMetric, H = S.hist.filter(p => p[k] > 0);
+  $("#chartCap").textContent = k === "d" ? "Döner pro Sekunde über deine Spielzeit" : "Döner insgesamt über deine Spielzeit";
+  if(H.length < 2){ box.innerHTML = `<div class="empty" style="padding:24px 10px">Noch zu wenig Messpunkte. Alle 30 Sekunden kommt einer dazu.</div>`; return; }
+  const W = 640, Ht = 210, L = 62, R = 14, T = 12, B = 28, vals = H.map(p=>p[k]), mn = Math.min(...vals), mx = Math.max(...vals), log = mx/mn > 50;
+  const f = v => log ? Math.log10(v) : v;
+  let lo = log ? Math.floor(f(mn)) : 0, hi = log ? Math.ceil(f(mx)) : mx*1.05; if(hi <= lo) hi = lo + 1;
+  const t0 = H[0].t, t1 = Math.max(H[H.length-1].t, t0 + 1), iw = W-L-R, ih = Ht-T-B;
+  const X = t => L + (t-t0)/(t1-t0)*iw, Y = v => T + (1 - (f(v)-lo)/(hi-lo))*ih;
+  const line = H.map((p,i)=>(i?"L":"M") + X(p.t).toFixed(1) + " " + Y(p[k]).toFixed(1)).join("");
+  const area = line + `L${X(t1).toFixed(1)} ${T+ih}L${L} ${T+ih}Z`;
+  const ticks = [0,.5,1].map(q => { const fv = lo + (hi-lo)*q, v = log ? Math.pow(10, fv) : fv; return {y:T + (1-q)*ih, v}; });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Liniendiagramm: ${k==="d"?"Döner pro Sekunde":"Döner insgesamt"}${log?", logarithmische Achse":""}">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${t.y.toFixed(1)}" y2="${t.y.toFixed(1)}" stroke="rgba(255,255,255,.08)"/><text x="${L-8}" y="${(t.y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#9d8f80">${fmtS(t.v)}</text>`).join("")}
+    <path d="${area}" fill="url(#gArea)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="${L}" y="${Ht-8}" font-size="11" fill="#9d8f80">vor ${agoText(t1-t0)}</text><text x="${W-R}" y="${Ht-8}" text-anchor="end" font-size="11" fill="#9d8f80">jetzt</text>
+    <text x="${W-R}" y="${T-1}" text-anchor="end" font-size="10" fill="#7d6e5f">${log?"logarithmische Achse":""}</text>
+    <line id="cL" y1="${T}" y2="${T+ih}" stroke="rgba(255,255,255,.35)" style="display:none"/><circle id="cD" r="5" fill="var(--accent)" stroke="#221a14" stroke-width="2" style="display:none"/>
+    <rect id="cH" x="${L}" y="${T}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tipc" id="cTip"></div>
+    <details><summary>Als Tabelle anzeigen</summary><table><tr><th>Zeit</th><th>${k==="d"?"Döner pro Sekunde":"Döner insgesamt"}</th></tr>${H.filter((_,i)=>i % Math.ceil(H.length/12) === 0 || i === H.length-1).map(p=>`<tr><td>${new Date(p.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</td><td>${fmt(p[k], true)}</td></tr>`).join("")}</table></details>`;
+  const svg = box.querySelector("svg"), cl = $("#cL"), cd = $("#cD"), tp = $("#cTip");
+  const move = e => { const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left)/r.width*W; let bi = 0, bd = 1e18;
+    H.forEach((p,i)=>{ const d = Math.abs(X(p.t)-vx); if(d < bd){ bd = d; bi = i; } }); const p = H[bi], px = X(p.t), py = Y(p[k]);
+    cl.setAttribute("x1",px); cl.setAttribute("x2",px); cl.style.display = ""; cd.setAttribute("cx",px); cd.setAttribute("cy",py); cd.style.display = "";
+    tp.innerHTML = `<b>${fmt(p[k], true)}</b>${new Date(p.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr`; tp.style.display = "block";
+    tp.style.left = (px/W*r.width) + "px"; tp.style.top = (py/Ht*r.height - 4) + "px"; };
+  const h = $("#cH"); h.addEventListener("pointermove", move); h.addEventListener("pointerdown", move);
+  h.addEventListener("pointerleave", () => { cl.style.display = cd.style.display = tp.style.display = "none"; });
+}
+function renderShare(){
+  const rows = BUILD.map((b,i)=>({n:b.p, v:C.per[i]*S.b[i]})).filter(x=>x.v > 0).sort((a,b)=>b.v-a.v), tot = rows.reduce((a,c)=>a+c.v,0);
+  $("#shareBox").innerHTML = rows.length ? rows.map(x=>{ const pc = x.v/tot*100; return `<div class="shr"><span class="nm2">${x.n}</span><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div><span class="pc">${pc.toLocaleString("de-DE",{maximumFractionDigits:1})}&nbsp;%</span></div>`; }).join("")
+    : `<div class="empty" style="padding:18px 10px">Noch keine Gebäude.</div>`;
+}
+
+/* =============================== Gruppen (Freunde) =============================== */
+let lbScope = "global", MYG = [];
+async function loadGroups(){
+  MYG = []; if(!SB || !USER) return;
+  try{ const r = await SB.rpc("my_groups"); if(!r.error && Array.isArray(r.data)) MYG = r.data; }catch(e){}
+}
+function renderScope(){
+  const el = $("#lbScope"), gp = $("#lbGrp");
+  if(!SB){ el.innerHTML = gp.innerHTML = ""; lbScope = "global"; return; }
+  if(!USER){ el.innerHTML = ""; gp.innerHTML = `<p>Melde dich an, um Gruppen mit Freunden zu erstellen.</p>`; lbScope = "global"; return; }
+  if(lbScope !== "global" && !MYG.some(g=>g.id === lbScope)) lbScope = "global";
+  el.innerHTML = `<button class="chip ${lbScope==="global"?"on":""}" data-sc="global">Weltweit</button>` + MYG.map(g=>`<button class="chip ${lbScope===g.id?"on":""}" data-sc="${g.id}">${escapeHtml(g.name)}</button>`).join("")
+    + `<button class="chip add" data-act="new">+ Gruppe erstellen</button><button class="chip add" data-act="join">Mit Code beitreten</button>`;
+  const g = MYG.find(x=>x.id === lbScope);
+  gp.innerHTML = g ? `<p>Einladungscode: <b class="code" id="gCode">${g.code}</b> · ${g.members} ${g.members===1?"Mitglied":"Mitglieder"}<br><button class="btn" id="gCopy">Code kopieren</button><button class="btn danger" id="gLeave">Gruppe verlassen</button></p>` : "";
+}
+async function groupAct(name, fn){ try{ const r = await fn(); if(r.error) throw r.error; return r.data; }catch(e){ toast(name, errText(e), "star"); return null; } }
+$("#mLb").addEventListener("click", async e => {
+  const sc = e.target.closest("[data-sc]"), act = e.target.closest("[data-act]");
+  if(sc){ lbScope = sc.dataset.sc; renderScope(); loadLb(); return; }
+  if(act && act.dataset.act === "new"){
+    const n = await ask("Gruppe erstellen", "Wie soll deine Gruppe heißen? (3 bis 20 Zeichen)", {input:"", ok:"Erstellen"}); if(!n || !n.trim()) return;
+    const g = await groupAct("Gruppe nicht erstellt", () => SB.rpc("create_group", {p_name:n.trim()})); if(!g) return;
+    await loadGroups(); lbScope = g.id; renderScope(); loadLb(); toast("Gruppe erstellt", "Gib den Code " + g.code + " an deine Freunde weiter.", "star"); return;
+  }
+  if(act && act.dataset.act === "join"){
+    const c = await ask("Gruppe beitreten", "Gib den Einladungscode ein (6 Zeichen).", {input:"", ok:"Beitreten"}); if(!c || !c.trim()) return;
+    const g = await groupAct("Beitritt nicht möglich", () => SB.rpc("join_group", {p_code:c.trim()})); if(!g) return;
+    await loadGroups(); lbScope = g.id; renderScope(); loadLb(); toast("Willkommen in der Gruppe", g.name, "star"); return;
+  }
+  if(e.target.closest("#gCopy")){ const g = MYG.find(x=>x.id === lbScope); if(!g) return;
+    try{ await navigator.clipboard.writeText(g.code); toast("Kopiert", "Code " + g.code, "star"); }catch(x){ toast("Dein Code", g.code, "star"); } return; }
+  if(e.target.closest("#gLeave")){ const g = MYG.find(x=>x.id === lbScope); if(!g) return;
+    if(!await ask("Gruppe verlassen?", `Du verlässt „${g.name}“. Mit dem Code kannst du wieder beitreten.`, {ok:"Verlassen"})) return;
+    const r = await groupAct("Das hat nicht geklappt", () => SB.rpc("leave_group", {p_group:g.id})); if(r === null && false) return;
+    await loadGroups(); lbScope = "global"; renderScope(); loadLb(); }
+});
+
+
+/* =============================== App-Installation (PWA) =============================== */
+let installEv = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function renderInstall(){
+  const row = $("#optInstall"); if(isStandalone()){ row.style.display = "none"; return; }
+  if(installEv){ row.style.display = ""; $("#instTxt").textContent = "Als App installieren (läuft auch offline)"; $("#btnInstall").style.display = ""; }
+  else if(isIOS()){ row.style.display = ""; $("#instTxt").textContent = "Installieren: Teilen-Symbol, dann „Zum Home-Bildschirm“"; $("#btnInstall").style.display = "none"; }
+  else row.style.display = "none";
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEv = e; renderInstall(); });
+addEventListener("appinstalled", () => { installEv = null; renderInstall(); toast("Installiert", "Du findest Döner Clicker jetzt wie eine App.", "star"); });
+$("#btnInstall").onclick = async () => { if(!installEv) return; installEv.prompt(); try{ await installEv.userChoice; }catch(e){} installEv = null; renderInstall(); };
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  addEventListener("load", () => { try{ navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){} });
+}
+
 /* =============================== Start =============================== */
-function renderAll(){ C = calc(); refreshCounter(); renderStore(true); renderRows(); renderAyran(); renderBuffs(); }
+function renderAll(){ C = calc(); applyLook(); refreshCounter(); renderStore(true); renderRows(); renderAyran(); renderBuffs(); }
 load();
-$("#big").innerHTML = doenerSVG();
 $("#gold").innerHTML = doenerSVG("gold");
 $("#spit").innerHTML = spitSVG();
 $("#big").addEventListener("pointerdown", e=>{ e.preventDefault(); clickDoener(e); });
@@ -1145,8 +1691,8 @@ let lastT = performance.now(), acc = 0, saveT = 0;
 function loop(t){
   const dt = Math.min((t - lastT)/1000, 1); lastT = t;
   if(!hold){ gain(C.dps*dt); S.dpsNow = C.dps; if(autoOn){ acAcc += dt*AUTO_CPS; let n = 0; while(acAcc >= 1 && n++ < 30){ acAcc -= 1; autoClick(); } if(acAcc > 30) acAcc = 0; } }
-  acc += dt; saveT += dt;
-  if(acc > .15){ acc = 0; refreshCounter(); renderStore(); renderBuffs(); if(!hold) goldTick(Date.now()); checkAch(); if(tipEl && document.body.contains(tipEl)) showTip(tipFor(tipEl), tipEl); }
+  acc += dt; saveT += dt; if(!hold){ histT += dt; if(histT > 30){ histT = 0; histPush(); } }
+  if(acc > .15){ acc = 0; refreshCounter(); renderStore(); renderBuffs(); if(!hold) goldTick(Date.now()); checkAch(); updateDot(); tickGames(); checkLooks(); musSync(); if(tipEl && document.body.contains(tipEl)) showTip(tipFor(tipEl), tipEl); }
   if(saveT > 30){ saveT = 0; if(!hold) save(true); }
   rain(dt);
   requestAnimationFrame(loop);

@@ -9,11 +9,17 @@ Grill dir dein eigenes Dönerimperium – ein Idle-/Clicker-Spiel komplett auf D
 - **Großer, klickbarer Döner** (Maus, Touch oder Leertaste) mit eigener Vektorgrafik, Krümel-Partikeln und Döner-Regen
 - **14 Gebäude** – vom Dönermesser über die Döner-Oma, Kalbsfarm und Gewürzmine bis zum Soßenportal, zur Döner-Zeitmaschine und zum Scharfprisma
 - **Über 150 Upgrades**: Gebäude-Stufen, Oma-Synergien, Döner-Sorten (Knoblauchsoße, Dürüm, Iskender …), Klick-Handschuhe und Ayran-Upgrades
-- **Goldene Döner** mit Dönerrausch (×7), Klickwahn (×777) und Glückstreffern
+- **Goldene Döner** mit Dönerrausch (×7), Klickwahn (×777), Glückstreffern, Gratis-Gebäude, Preisnachlass (−50 %) und Döner-Regen zum Einsammeln
 - **Über 70 Erfolge** – jeder füllt deinen Ayran-Stand
-- **Dönerimperium neu gründen** (Prestige) mit Goldenen Gewürzen
+- **Dönerimperium neu gründen** (Prestige) mit Goldenen Gewürzen und dem **Gewürz-Baum**: dauerhafte Verbesserungen, die man mit Gewürzen kauft
+- **Tagesbelohnung und Tagesaufgaben** mit Serie (Streak)
+- **Drei Minispiele**: Dürüm wickeln, Soßen-Gedächtnis, Spieß drehen
+- **Skins und Designs**: Dürüm, Iskender, Gold sowie Bude-Designs (Bosporus, Nachtimbiss, Neon), freischaltbar durch Fortschritt
+- **Statistik mit Verlaufsdiagramm** und dem Anteil jedes Gebäudes an der Produktion
+- **Musik und Soundeffekte** (komplett generiert, keine Audiodateien) mit Lautstärkereglern
+- **Als App installierbar** (PWA) und offline spielbar
 - Deine eigene **Dönerbude** mit drehendem Spieß und allen Gebäuden
-- **Konten und Rangliste**: Registrieren oder Anmelden beim Start, Spielstand in der Cloud (auf jedem Gerät weiterspielen), Gast-Modus ohne Konto, Rangliste nach Döner gesamt, Döner pro Sekunde und Goldenen Gewürzen
+- **Konten und Rangliste**: Registrieren oder Anmelden beim Start, Spielstand in der Cloud (auf jedem Gerät weiterspielen), Gast-Modus ohne Konto, Rangliste nach Döner gesamt, Döner pro Sekunde und Goldenen Gewürzen, dazu **Gruppen für Freunde** mit Einladungscode
 - Automatisches Speichern, Export/Import, Offline-Verdienst
 - Läuft am PC, Tablet und Handy
 
@@ -27,15 +33,21 @@ Eine reine GitHub-Seite hat keinen Server. Konten und Rangliste laufen deshalb �
 4. **Authentication → Providers → Email**: „Confirm email“ ausschalten, wenn man sich ohne Bestätigungs-Mail anmelden können soll. Sonst bekommt jeder neue Spieler einen Bestätigungslink.
 5. **Authentication → URL Configuration**: bei **Site URL** die Adresse der Webseite eintragen (für „Passwort vergessen“).
 
-Hinweis: Die Punkte der Rangliste meldet der Browser des Spielers. Jemand mit Programmierkenntnissen kann sie also fälschen.
+**Schutz der Rangliste:** Die Punkte meldet der Browser des Spielers. Ein Datenbank-Trigger in `supabase.sql` (`lb_guard`) begrenzt deshalb, wie schnell Werte steigen dürfen, und verhindert absurde Eingaben wie 1e300. Das ist nur ein grober Schutz. Jemand mit Programmierkenntnissen kann weiterhin langsam schummeln. Ein echter Schutz bräuchte eine Berechnung des Spiels auf dem Server.
+
+**Gruppen:** Gruppen werden über Datenbank-Funktionen erstellt und betreten (`create_group`, `join_group` …). Dafür muss das aktuelle `supabase.sql` ausgeführt sein. Das Skript kann ohne Schaden mehrfach laufen, auch über eine bestehende Einrichtung.
 
 ## Updates veröffentlichen
 
 Das Spiel prüft jede Minute, ob auf dem Server eine neuere Version liegt, und zeigt dann „Neues Update verfügbar. Bitte starte die Seite neu.“. Dafür muss sich die Zahl `APP_VERSION` in `index.html` ändern. Das erledigt `./bump.sh`. Wer Git-Hooks nutzen will: `git config core.hooksPath .githooks` bumpt die Version bei jedem Commit automatisch.
 
+## Als App installieren
+
+Auf der veröffentlichten Seite (https) kann man das Spiel installieren: am PC in Chrome/Edge über das Installieren-Symbol in der Adressleiste oder unter **Optionen**, am Handy über das Browser-Menü („Zum Startbildschirm“). Auf dem iPhone/iPad: Teilen-Symbol, dann „Zum Home-Bildschirm“. Der Service Worker (`sw.js`) holt `index.html` immer zuerst vom Netz, damit der Update-Hinweis weiter funktioniert, und hält den Rest offline bereit. Zur App gehören `manifest.webmanifest`, `sw.js` und die `icon-*.png`.
+
 ## Lokal starten
 
-Einfach `index.html` im Browser öffnen – keine Installation nötig.
+Einfach `index.html` im Browser öffnen – keine Installation nötig. (Service Worker und Installation funktionieren nur über http/https, nicht über `file://`.)
 
 ---
 Ein Fanprojekt, nicht mit Cookie Clicker verbunden. Alle Grafiken sind selbst gezeichnet.
