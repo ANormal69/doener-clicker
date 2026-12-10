@@ -29,6 +29,10 @@ Eine reine GitHub-Seite hat keinen Server. Konten und Rangliste laufen deshalb �
 
 Hinweis: Die Punkte der Rangliste meldet der Browser des Spielers. Jemand mit Programmierkenntnissen kann sie also fälschen.
 
+## Updates veröffentlichen
+
+Das Spiel prüft jede Minute, ob auf dem Server eine neuere Version liegt, und zeigt dann „Neues Update verfügbar. Bitte starte die Seite neu.“. Dafür muss sich die Zahl `APP_VERSION` in `index.html` ändern. Das erledigt `./bump.sh`. Wer Git-Hooks nutzen will: `git config core.hooksPath .githooks` bumpt die Version bei jedem Commit automatisch.
+
 ## Lokal starten
 
 Einfach `index.html` im Browser öffnen – keine Installation nötig.

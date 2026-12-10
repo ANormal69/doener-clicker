@@ -1,0 +1,3 @@
+#!/bin/sh
+git diff --cached --name-only | grep -qx "index.html" && { ./bump.sh >/dev/null && git add index.html; }
+exit 0
