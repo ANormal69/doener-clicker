@@ -14,7 +14,7 @@ Grill dir dein eigenes Dönerimperium – ein Idle-/Clicker-Spiel komplett auf D
 - **Dönerimperium neu gründen** (Prestige) mit Goldenen Gewürzen und dem **Gewürz-Baum**: dauerhafte Verbesserungen, die man mit Gewürzen kauft
 - **Tagesbelohnung und Tagesaufgaben** mit Serie (Streak)
 - **Drei Minispiele**: Dürüm wickeln, Soßen-Gedächtnis, Spieß drehen
-- **Skins und Designs**: Dürüm, Iskender, Gold sowie Bude-Designs (Bosporus, Nachtimbiss, Neon), freischaltbar durch Fortschritt
+- **Skins und Designs**: Dürüm, Steakdöner, Iskender, Gold sowie Bude-Designs (Bosporus, Nachtimbiss, Neon), freischaltbar durch Fortschritt
 - **Statistik mit Verlaufsdiagramm** und dem Anteil jedes Gebäudes an der Produktion
 - **Musik und Soundeffekte** (komplett generiert, keine Audiodateien) mit Lautstärkereglern
 - **Als App installierbar** (PWA) und offline spielbar
