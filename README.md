@@ -6,7 +6,9 @@ Grill dir dein eigenes Dönerimperium – ein Idle-/Clicker-Spiel komplett auf D
 
 ## Features
 
-- **Großer, klickbarer Döner** (Maus, Touch oder Leertaste) mit eigener Vektorgrafik, Krümel-Partikeln und Döner-Regen
+- **Next-Gen-Grafik mit WebGL-Shadern**: realistisch gemalter Döner mit Licht, Glanz und Relief, Lichtstrahlen, Glut-Funken, Dampf, Ayran mit Spiegelung, Bloom und Schockwelle beim Klicken, dazu ein drehender **3D-Dönerspieß** in der Bude
+- **Grafikstufen** Automatisch, Hoch, Mittel und Leicht. Ohne Grafikkarte oder WebGL 2 läuft automatisch die leichte Grafik, und bei Ruckeln rechnet das Spiel die Auflösung selbst herunter
+- **Großer, klickbarer Döner** (Maus, Touch oder Leertaste) mit Krümel-Partikeln und Döner-Regen
 - **14 Gebäude** – vom Dönermesser über die Döner-Oma, Kalbsfarm und Gewürzmine bis zum Soßenportal, zur Döner-Zeitmaschine und zum Scharfprisma
 - **Über 150 Upgrades**: Gebäude-Stufen, Oma-Synergien, Döner-Sorten (Knoblauchsoße, Dürüm, Iskender …), Klick-Handschuhe und Ayran-Upgrades
 - **Goldene Döner** mit Dönerrausch (×7), Klickwahn (×777), Glückstreffern, Gratis-Gebäude, Preisnachlass (−50 %) und Döner-Regen zum Einsammeln
