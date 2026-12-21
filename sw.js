@@ -1,6 +1,6 @@
 /* Service Worker für Döner Clicker: macht die Seite installierbar und offline spielbar.
-   index.html wird immer zuerst vom Netz geholt, damit der Update-Hinweis weiter funktioniert. */
-const CACHE = "doener-clicker-v1";
+   index.html wird immer zuerst vom Netz geholt und version.txt nie zwischengespeichert, damit der Update-Hinweis funktioniert. */
+const CACHE = "doener-clicker-v2";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
@@ -38,6 +38,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
+    if (url.pathname.endsWith("/version.txt")) return; // Update-Prüfung immer direkt übers Netz
     const isPage = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
     e.respondWith(isPage ? networkFirst(req) : staleWhileRevalidate(req));
   } else if (CDN.includes(url.hostname)) {

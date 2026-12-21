@@ -15,13 +15,14 @@ Grill dir dein eigenes Dönerimperium – ein Idle-/Clicker-Spiel komplett auf D
 - **Tagesbelohnung und Tagesaufgaben** mit Serie (Streak)
 - **Drei Minispiele**: Dürüm wickeln, Soßen-Gedächtnis, Spieß drehen
 - **Skins und Designs**: Dürüm, Steakdöner, Iskender, Gold sowie Bude-Designs (Bosporus, Nachtimbiss, Neon), freischaltbar durch Fortschritt
+- **Bequemer Laden**: kaufen und verkaufen in ×1, ×10, ×100 oder **Max**, „Alle kaufen“ für Upgrades, Wartezeit bis zum nächsten Kauf im Tooltip
 - **Statistik mit Verlaufsdiagramm** und dem Anteil jedes Gebäudes an der Produktion
 - **Musik und Soundeffekte** (komplett generiert, keine Audiodateien) mit Lautstärkereglern
 - **Als App installierbar** (PWA) und offline spielbar
 - Deine eigene **Dönerbude** mit drehendem Spieß und allen Gebäuden
 - **Konten und Rangliste**: Registrieren oder Anmelden beim Start, Spielstand in der Cloud (auf jedem Gerät weiterspielen), Gast-Modus ohne Konto, Rangliste nach Döner gesamt, Döner pro Sekunde und Goldenen Gewürzen, dazu **Gruppen für Freunde** mit Einladungscode
 - Automatisches Speichern, Export/Import, Offline-Verdienst
-- Läuft am PC, Tablet und Handy
+- Läuft am PC, Tablet und Handy: drei Spalten am PC, Döner plus Laden oder Bude am Tablet, Tabs und Menü am Handy
 
 ## Konten und Rangliste einrichten (einmalig)
 
@@ -29,7 +30,7 @@ Eine reine GitHub-Seite hat keinen Server. Konten und Rangliste laufen deshalb �
 
 1. Bei Supabase ein neues Projekt anlegen.
 2. Im Dashboard **SQL Editor** öffnen, den Inhalt von [`supabase.sql`](supabase.sql) einfügen und auf **Run** klicken.
-3. **Project Settings → API**: die **Project URL** und den **anon public** Key (neu: „publishable“ Key) kopieren und oben in `index.html` bei `SB_URL` und `SB_KEY` eintragen. Dieser Key darf öffentlich im Code stehen, die Zugriffsregeln aus Schritt 2 schützen die Daten.
+3. **Project Settings → API**: die **Project URL** und den **anon public** Key (neu: „publishable“ Key) kopieren und oben in `index.html` bei `SB_URL` und `SB_KEY` eintragen. Dieser Key darf öffentlich im Code stehen, die Zugriffsregeln aus Schritt 2 schützen die Daten. Erst dann lädt das Spiel die Supabase-Bibliothek, vorher bleibt es schlank.
 4. **Authentication → Providers → Email**: „Confirm email“ ausschalten, wenn man sich ohne Bestätigungs-Mail anmelden können soll. Sonst bekommt jeder neue Spieler einen Bestätigungslink.
 5. **Authentication → URL Configuration**: bei **Site URL** die Adresse der Webseite eintragen (für „Passwort vergessen“).
 
@@ -39,7 +40,7 @@ Eine reine GitHub-Seite hat keinen Server. Konten und Rangliste laufen deshalb �
 
 ## Updates veröffentlichen
 
-Das Spiel prüft jede Minute, ob auf dem Server eine neuere Version liegt, und zeigt dann „Neues Update verfügbar. Bitte starte die Seite neu.“. Dafür muss sich die Zahl `APP_VERSION` in `index.html` ändern. Das erledigt `./bump.sh`. Wer Git-Hooks nutzen will: `git config core.hooksPath .githooks` bumpt die Version bei jedem Commit automatisch.
+Das Spiel prüft jede Minute die winzige Datei `version.txt` und zeigt bei einer neueren Version „Neues Update verfügbar. Bitte starte die Seite neu.“. Dafür müssen sich `APP_VERSION` in `index.html` und `version.txt` ändern. Das erledigt `./bump.sh` (fehlt `version.txt`, liest das Spiel die Version aus `index.html`). Wer Git-Hooks nutzen will: `git config core.hooksPath .githooks` bumpt die Version bei jedem Commit automatisch.
 
 ## Als App installieren
 
